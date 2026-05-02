@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جامعة الابتكار — نظام التظلم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #050810;
+  --bg2:       #0a0f1e;
+  --bg3:       #0f1628;
+  --card:      #111827;
+  --card2:     #1a2235;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.12);
+  --text:      #f0f4ff;
+  --muted:     #8892aa;
+  --dim:       #4a5568;
+  --blue:      #3b82f6;
+  --blue2:     #60a5fa;
+  --indigo:    #6366f1;
+  --cyan:      #06b6d4;
+  --teal:      #14b8a6;
+  --green:     #10b981;
+  --amber:     #f59e0b;
+  --orange:    #f97316;
+  --red:       #ef4444;
+  --pink:      #ec4899;
+  --purple:    #a855f7;
+  --glow-blue: 0 0 30px rgba(59,130,246,0.25);
+  --glow-ind:  0 0 30px rgba(99,102,241,0.25);
+  --r:         12px;
+  --r2:        8px;
+  --r3:        20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ─── NOISE TEXTURE ─── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.5;
+}
+
+/* ─── GRID PATTERN ─── */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(59,130,246,0.03) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(59,130,246,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;z-index:0;
+}
+
+/* ─── LAYOUT ─── */
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ─── NAV ─── */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(5,8,16,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;
+  height:60px;
+  display:flex;align-items:center;gap:6px;
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  margin-left:auto;padding-left:20px;
+  border-left:1px solid var(--border2);
+}
+.nav-logo-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--blue),var(--indigo));
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+}
+.nav-logo-text{font-size:14px;font-weight:700;color:var(--text)}
+.nav-logo-sub{font-size:10px;color:var(--muted)}
+.ai-pill{
+  background:linear-gradient(135deg,var(--indigo),var(--purple));
+  color:#fff;font-size:9px;font-weight:700;
+  padding:2px 8px;border-radius:999px;letter-spacing:.5px;
+}
+.nb{
+  background:transparent;border:none;
+  color:var(--muted);
+  padding:7px 14px;border-radius:var(--r2);
+  font-size:12px;font-weight:600;font-family:'Cairo',sans-serif;
+  cursor:pointer;transition:.15s;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+}
+.nb:hover,.nb.act{background:var(--card2);color:var(--text)}
+.nb.act{color:var(--blue2)}
+.nb-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6}
+
+/* ─── PAGES ─── */
+.pg{display:none;padding:24px;animation:pgIn .25s ease}
+.pg.act{display:block}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ─── SECTION TITLE ─── */
+.sec-t{font-size:22px;font-weight:700;color:var(--text);margin-bottom:6px}
+.sec-s{font-size:13px;color:var(--muted);margin-bottom:20px}
+
+/* ─── HERO ─── */
+.hero{
+  background:linear-gradient(135deg,#0a0f1e 0%,#0d1529 50%,#0a0f1e 100%);
+  border:1px solid var(--border2);
+  border-radius:var(--r3);
+  padding:36px 32px;
+  margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,0.12),transparent 70%);
+  pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;bottom:-80px;left:-80px;
+  width:250px;height:250px;border-radius:50%;
+  background:radial-gradient(circle,rgba(99,102,241,0.1),transparent 70%);
+  pointer-events:none;
+}
+.hero-t{
+  font-size:30px;font-weight:900;
+  background:linear-gradient(135deg,#fff,#93c5fd,#818cf8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;margin-bottom:8px;
+}
+.hero-s{font-size:13px;color:var(--muted);margin-bottom:24px}
+.hero-stats{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;width:fit-content}
+.hs{
+  padding:12px 24px;text-align:center;
+  border-left:1px solid var(--border);
+}
+.hs:last-child{border-left:none}
+.hs-v{font-size:22px;font-weight:900}
+.hs-l{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* ─── GRID ─── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+
+/* ─── CARD ─── */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:18px;
+  transition:.2s;
+}
+.card:hover{border-color:var(--border2)}
+.card-ac{border-color:var(--blue);box-shadow:var(--glow-blue)}
+
+/* ─── SERVICE CARD ─── */
+.svc-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:20px;
+  cursor:pointer;transition:.2s;position:relative;overflow:hidden;
+}
+.svc-card::before{
+  content:'';position:absolute;top:0;right:0;
+  width:100%;height:3px;
+  background:var(--accent-c,var(--blue));
+  transform:scaleX(0);transform-origin:right;
+  transition:.3s;
+}
+.svc-card:hover::before{transform:scaleX(1)}
+.svc-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.svc-icon{font-size:24px;margin-bottom:10px}
+.svc-t{font-size:14px;font-weight:700;margin-bottom:5px}
+.svc-d{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:14px}
+
+/* ─── AI BANNER ─── */
+.ai-banner{
+  background:linear-gradient(135deg,#1e1b4b,#312e81);
+  border:1px solid rgba(99,102,241,0.3);
+  border-radius:var(--r);padding:16px 20px;
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.ai-banner-icon{
+  width:40px;height:40px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--indigo),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;color:#fff;
+}
+
+/* ─── COLLEGE CHIP ─── */
+.col-chip{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 10px;text-align:center;
+  cursor:pointer;transition:.2s;
+}
+.col-chip:hover{border-color:var(--border2);transform:translateY(-2px)}
+.col-chip-i{font-size:22px;margin-bottom:5px}
+.col-chip-n{font-size:10px;color:var(--muted);line-height:1.4}
+
+/* ─── FORM ─── */
+.fg{margin-bottom:12px}
+.lbl{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;display:block;letter-spacing:.3px}
+input,select,textarea{
+  width:100%;padding:10px 14px;
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:var(--r2);
+  color:var(--text);font-size:13px;font-family:'Cairo',sans-serif;
+  transition:.15s;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,0.1)}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+select option{background:var(--card);color:var(--text)}
+textarea{resize:vertical;min-height:80px;line-height:1.7}
+.fl2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ─── BUTTONS ─── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 16px;border-radius:var(--r2);
+  border:1px solid var(--border2);
+  background:var(--card2);color:var(--text);
+  font-size:12px;font-weight:600;font-family:'Cairo',sans-serif;
+  cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.btn:hover{background:var(--bg3);border-color:var(--border2)}
+.btn:active{transform:scale(.98)}
+.btn-sm{padding:6px 12px;font-size:11px}
+.btn-lg{padding:11px 22px;font-size:14px}
+.btn-full{width:100%;justify-content:center}
+.b-blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.b-blue:hover{background:#2563eb}
+.b-indigo{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.b-indigo:hover{background:#4f46e5}
+.b-green{background:var(--green);border-color:var(--green);color:#fff}
+.b-green:hover{background:#059669}
+.b-amber{background:var(--amber);border-color:var(--amber);color:#000}
+.b-amber:hover{background:#d97706}
+.b-red{background:var(--red);border-color:var(--red);color:#fff}
+.b-red:hover{background:#dc2626}
+.b-ghost{background:transparent}
+
+/* ─── ALERTS ─── */
+.alert{padding:11px 14px;border-radius:var(--r2);font-size:12px;display:none;line-height:1.6}
+.alert.on{display:block}
+.a-s{background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.2)}
+.a-w{background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.a-e{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.a-i{background:rgba(99,102,241,.1);color:#a5b4fc;border:1px solid rgba(99,102,241,.2)}
+
+/* ─── AI BOX ─── */
+.ai-box{
+  background:linear-gradient(135deg,rgba(99,102,241,0.06),rgba(168,85,247,0.04));
+  border:1px solid rgba(99,102,241,0.2);
+  border-radius:var(--r);padding:16px;margin-top:14px;
+}
+.ai-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.ai-title{font-size:12px;font-weight:700;color:#a5b4fc;display:flex;align-items:center;gap:6px}
+.ai-title::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--indigo);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.ai-out{
+  font-size:12px;color:var(--muted);line-height:1.8;
+  white-space:pre-wrap;word-break:break-word;
+  font-family:'Cairo',sans-serif;
+}
+.ai-thinking{color:var(--indigo);font-style:italic;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ─── BADGE ─── */
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:700}
+.b-pend{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.b-rev{background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.2)}
+.b-res{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.2)}
+.b-rej{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+
+/* ─── TABLE ─── */
+.tbl-wrap{border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+th{
+  background:var(--card2);padding:11px 12px;text-align:right;
+  font-weight:700;color:var(--muted);font-size:10px;letter-spacing:.5px;
+  border-bottom:1px solid var(--border);
+}
+td{
+  padding:10px 12px;border-bottom:1px solid var(--border);
+  color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+
+/* ─── TRACK CARD ─── */
+.tr-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:20px;margin-top:14px;display:none;
+}
+.tr-card.on{display:block;animation:pgIn .2s}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.info-item label{font-size:10px;color:var(--muted);display:block;margin-bottom:2px}
+.info-item span{font-size:12px;color:var(--text)}
+
+/* ─── CURRICULUM ─── */
+.cur-yr{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;margin-bottom:12px;
+  border-right:3px solid var(--cur-c,var(--blue));
+}
+.cur-yr-t{font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text)}
+.tabs-row{display:flex;gap:6px;margin-bottom:10px}
+.tab-b{
+  padding:5px 14px;border-radius:var(--r2);
+  background:var(--bg3);border:1px solid var(--border);
+  font-size:11px;font-weight:600;color:var(--muted);
+  cursor:pointer;font-family:'Cairo',sans-serif;transition:.15s;
+}
+.tab-b.act{color:#fff;border-color:currentColor}
+.sub-row{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 12px;background:var(--bg3);
+  border-radius:var(--r2);margin-bottom:4px;
+  border-right:2px solid var(--cur-c,var(--blue));
+}
+.sub-code{font-size:10px;font-weight:700;min-width:52px;font-family:'JetBrains Mono',monospace}
+.sub-name{font-size:11px;color:var(--text);flex:1}
+.sub-hrs{font-size:10px;color:var(--muted)}
+
+/* ─── OOP PAGE ─── */
+.oop-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;position:relative;overflow:hidden;
+}
+.oop-card::before{
+  content:'';position:absolute;top:0;right:0;
+  width:3px;height:100%;background:var(--oop-c,var(--blue));
+}
+.oop-tag{
+  display:inline-block;background:var(--bg3);
+  border:1px solid var(--border);border-radius:4px;
+  font-size:9px;font-weight:700;color:var(--muted);
+  padding:2px 8px;margin-bottom:8px;font-family:'JetBrains Mono',monospace;letter-spacing:.5px;
+}
+.oop-t{font-size:13px;font-weight:700;margin-bottom:6px}
+.oop-d{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.6}
+.code-block{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--r2);padding:12px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:#93c5fd;line-height:1.9;overflow-x:auto;
+}
+.code-kw{color:#f472b6}
+.code-cls{color:#34d399}
+.code-fn{color:#fbbf24}
+.code-cm{color:var(--dim);font-style:italic}
+
+/* ─── SCORE METER ─── */
+.score-wrap{display:flex;align-items:center;gap:16px;margin-top:12px;padding:12px;background:var(--bg3);border-radius:var(--r2)}
+.score-ring{
+  width:56px;height:56px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;border:3px solid;
+}
+.score-info{flex:1}
+.score-label{font-size:10px;color:var(--muted);margin-bottom:4px}
+.score-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px;transition:width .5s ease}
+
+/* ─── STATUS TIMELINE ─── */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.tl-item:last-child{padding-bottom:0}
+.tl-item:last-child .tl-line{display:none}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;border:2px solid}
+.tl-line{position:absolute;right:4px;top:14px;bottom:0;width:1px;background:var(--border)}
+.tl-content{flex:1}
+.tl-title{font-size:11px;font-weight:700;margin-bottom:2px}
+.tl-sub{font-size:10px;color:var(--muted)}
+
+/* ─── DIVIDER ─── */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ─── SEARCH ROW ─── */
+.search-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:700px){
+  .fl2,.g2,.g3,.g4,.hero-stats,.info-grid{grid-template-columns:1fr}
+  .hero-stats{flex-direction:column;width:100%}
+  .hs{border-left:none;border-bottom:1px solid var(--border)}
+  .nav{padding:0 12px;gap:2px}
+  .nb span{display:none}
+  .pg{padding:14px}
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav">
+  <button class="nb act" onclick="go('home')"><span class="nb-dot"></span><span>الرئيسية</span></button>
+  <button class="nb" onclick="go('submit')"><span class="nb-dot"></span><span>تظلم جديد</span></button>
+  <button class="nb" onclick="go('track')"><span class="nb-dot"></span><span>تتبع</span></button>
+  <button class="nb" onclick="go('cur')"><span class="nb-dot"></span><span>المناهج</span></button>
+  <button class="nb" onclick="go('admin');rTbl()"><span class="nb-dot"></span><span>الإدارة</span></button>
+  <button class="nb" onclick="go('oop')"><span class="nb-dot"></span><span>OOP C++</span></button>
+
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🎓</div>
+    <div>
+      <div class="nav-logo-text">جامعة الابتكار</div>
+      <div class="nav-logo-sub">نظام التظلم الأكاديمي</div>
+    </div>
+    <span class="ai-pill">CLAUDE AI</span>
+  </div>
+</nav>
+
+<!-- ═══ HOME ═══ -->
+<div id="pg-home" class="pg act">
+
+  <div class="hero">
+    <div class="hero-t">منظومة التظلم الأكاديمي</div>
+    <div class="hero-s">جامعة الابتكار — مدعوم بذكاء اصطناعي متقدم Claude AI — OOP C++ Architecture</div>
+    <div class="hero-stats">
+      <div class="hs"><div class="hs-v" style="color:var(--blue)">5</div><div class="hs-l">كليات</div></div>
+      <div class="hs"><div class="hs-v" style="color:var(--purple)">3</div><div class="hs-l">سنوات</div></div>
+      <div class="hs"><div class="hs-v" style="color:var(--green)">6</div><div class="hs-l">ترمات</div></div>
+      <div class="hs"><div class="hs-v" style="color:var(--amber)">60+</div><div class="hs-l">مادة</div></div>
+      <div class="hs"><div class="hs-v" style="color:var(--pink)">AI</div><div class="hs-l">مدعوم</div></div>
+    </div>
+  </div>
+
+  <div class="ai-banner">
+    <div class="ai-banner-icon">AI</div>
+    <div style="flex:1">
+      <div style="color:#fff;font-size:14px;font-weight:700;margin-bottom:3px">Claude AI — ذكاء اصطناعي متقدم</div>
+      <div style="color:#a5b4fc;font-size:11px;line-height:1.6">تحليل عميق للتظلمات بتقييم من 100 نقطة · توليد ردود إدارية رسمية · إحصائيات ذكية · تحليل حقوق الطالب · شرح OOP مفصل</div>
+    </div>
+    <button class="btn btn-sm b-indigo" onclick="aiHomeAnalysis()">اعرف أكثر ↗️</button>
+  </div>
+
+  <div class="g2" style="margin-bottom:14px">
+    <div class="svc-card" style="--accent-c:var(--blue)" onclick="go('submit')">
+      <div class="svc-icon">📝</div>
+      <div class="svc-t" style="color:var(--blue2)">تقديم تظلم + تحليل AI</div>
+      <div class="svc-d">قدّم تظلمك مع تحليل فوري وتقييم شامل بالذكاء الاصطناعي يشمل النقاط والتوصيات</div>
+      <button class="btn btn-sm b-blue">اذهب →</button>
+    </div>
+    <div class="svc-card" style="--accent-c:var(--purple)" onclick="go('track')">
+      <div class="svc-icon">🔍</div>
+      <div class="svc-t" style="color:#c4b5fd">تتبع حالة التظلم</div>
+      <div class="svc-d">تابع تظلمك برقمه المرجعي مع تاريخ كامل وتحليل AI لحقوقك الأكاديمية</div>
+      <button class="btn btn-sm b-indigo">اذهب →</button>
+    </div>
+    <div class="svc-card" style="--accent-c:var(--green)" onclick="go('cur')">
+      <div class="svc-icon">📚</div>
+      <div class="svc-t" style="color:#6ee7b7">المناهج الدراسية</div>
+      <div class="svc-d">استعرض كل مواد كل كلية وسنة وترم مع تحليل AI للمنهج الدراسي</div>
+      <button class="btn btn-sm b-green">اذهب →</button>
+    </div>
+    <div class="svc-card" style="--accent-c:var(--amber)" onclick="go('admin');rTbl()">
+      <div class="svc-icon">⚙️</div>
+      <div class="svc-t" style="color:#fcd34d">لوحة الإدارة الذكية</div>
+      <div class="svc-d">راجع وأدر جميع التظلمات مع ردود رسمية AI تلقائية وإحصائيات ذكية</div>
+      <button class="btn btn-sm b-amber">اذهب →</button>
+    </div>
+  </div>
+
+  <div style="margin-bottom:6px;font-size:13px;font-weight:700;color:var(--muted)">الكليات المتاحة</div>
+  <div class="g4">
+    <div class="col-chip" onclick="go('cur');document.getElementById('cc').value='PT';showCur()">
+      <div class="col-chip-i">🩺</div><div class="col-chip-n">العلاج الطبيعي</div>
+    </div>
+    <div class="col-chip" onclick="go('cur');document.getElementById('cc').value='CS';showCur()">
+      <div class="col-chip-i">💻</div><div class="col-chip-n">الحاسبات والمعلومات</div>
+    </div>
+    <div class="col-chip" onclick="go('cur');document.getElementById('cc').value='BUS';showCur()">
+      <div class="col-chip-i">📊</div><div class="col-chip-n">إدارة الأعمال</div>
+    </div>
+    <div class="col-chip" onclick="go('cur');document.getElementById('cc').value='ENG';showCur()">
+      <div class="col-chip-i">⚙️</div><div class="col-chip-n">الهندسة</div>
+    </div>
+    <div class="col-chip" onclick="go('cur');document.getElementById('cc').value='ART';showCur()">
+      <div class="col-chip-i">🎨</div><div class="col-chip-n">الفنون</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SUBMIT ═══ -->
+<div id="pg-submit" class="pg">
+  <div class="sec-t">📝 تقديم تظلم جديد</div>
+  <div class="sec-s">يُرجى تعبئة جميع البيانات بدقة — سيتم تحليل تظلمك فوراً بواسطة Claude AI</div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="fl2">
+      <div class="fg"><label class="lbl">الاسم الكامل</label><input id="sn" placeholder="أدخل اسمك الكامل"></div>
+      <div class="fg"><label class="lbl">الرقم الجامعي</label><input id="si" placeholder="مثال: 20240001"></div>
+    </div>
+    <div class="fl2">
+      <div class="fg">
+        <label class="lbl">الكلية</label>
+        <select id="sc" onchange="uYr()">
+          <option value="">-- اختر الكلية --</option>
+          <option value="PT">🩺 كلية العلاج الطبيعي</option>
+          <option value="CS">💻 كلية الحاسبات والمعلومات</option>
+          <option value="BUS">📊 كلية إدارة الأعمال</option>
+          <option value="ENG">⚙️ كلية الهندسة</option>
+          <option value="ART">🎨 كلية الفنون</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="lbl">السنة الدراسية</label>
+        <select id="sy" onchange="uSub()"><option value="">-- اختر السنة --</option></select>
+      </div>
+    </div>
+    <div class="fl2">
+      <div class="fg">
+        <label class="lbl">الترم</label>
+        <select id="ss" onchange="uSub()">
+          <option value="">-- اختر الترم --</option>
+          <option value="1">ترم أول</option>
+          <option value="2">ترم ثاني</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="lbl">المادة</label>
+        <select id="sb"><option value="">-- اختر المادة --</option></select>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="lbl">نوع التظلم</label>
+      <select id="st">
+        <option value="">-- نوع التظلم --</option>
+        <option>اعتراض على الدرجة</option>
+        <option>غياب غير مسجل</option>
+        <option>خطأ في كشف الدرجات</option>
+        <option>طلب إعادة تصحيح</option>
+        <option>مشكلة في التسجيل</option>
+        <option>مشكلة مع أستاذ المادة</option>
+        <option>حرمان غير مبرر</option>
+        <option>أخرى</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="lbl">تفاصيل التظلم</label>
+      <textarea id="sd" placeholder="اشرح مشكلتك بالتفصيل... كلما كانت التفاصيل أكثر، كان تحليل AI أدق وأشمل"></textarea>
+    </div>
+    <div id="sa" class="alert"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn btn-sm b-ghost" onclick="clrF()">مسح</button>
+      <button class="btn btn-sm b-blue" onclick="subG()">تقديم التظلم</button>
+    </div>
+  </div>
+
+  <div class="ai-box">
+    <div class="ai-hd">
+      <span class="ai-title">Claude AI — تحليل عميق للتظلم</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-sm b-indigo" onclick="aiQuickAnalyze()">تحليل سريع ↗️</button>
+        <button class="btn btn-sm b-ghost" onclick="aiDeepAnalyze()">تحليل عميق ↗️</button>
+      </div>
+    </div>
+    <div id="ai-sr" class="ai-out">اكتب تفاصيل التظلم ثم اضغط "تحليل سريع" للحصول على تقييم فوري، أو "تحليل عميق" لتحليل شامل بالنقاط والتوصيات القانونية الأكاديمية.</div>
+    <div id="score-wrap" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ═══ TRACK ═══ -->
+<div id="pg-track" class="pg">
+  <div class="sec-t">🔍 تتبع حالة التظلم</div>
+  <div class="sec-s">أدخل رقم التظلم المرجعي لمتابعة حالته وتحليل حقوقك</div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="search-row">
+      <label class="lbl" style="margin:0;white-space:nowrap">رقم التظلم :</label>
+      <input id="tid" type="number" min="1" style="max-width:160px" placeholder="أدخل الرقم">
+      <button class="btn b-indigo btn-sm" onclick="trkG()">بحث</button>
+      <button class="btn btn-sm b-ghost" onclick="aiRightsAnalysis()">تحليل حقوقك AI ↗️</button>
+    </div>
+  </div>
+
+  <div id="tr" class="tr-card"></div>
+</div>
+
+<!-- ═══ CURRICULUM ═══ -->
+<div id="pg-cur" class="pg">
+  <div class="sec-t">📚 المناهج الدراسية</div>
+  <div class="sec-s">استعرض كامل المقررات الدراسية لكل كلية وسنة وترم</div>
+
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+    <select id="cc" style="flex:1;min-width:180px">
+      <option value="">-- اختر الكلية --</option>
+      <option value="PT">🩺 كلية العلاج الطبيعي</option>
+      <option value="CS">💻 كلية الحاسبات والمعلومات</option>
+      <option value="BUS">📊 كلية إدارة الأعمال</option>
+      <option value="ENG">⚙️ كلية الهندسة</option>
+      <option value="ART">🎨 كلية الفنون</option>
+    </select>
+    <button class="btn btn-sm b-green" onclick="showCur()">عرض المنهج</button>
+    <button class="btn btn-sm b-ghost" onclick="aiCurAnalysis()">تحليل AI للمنهج ↗️</button>
+  </div>
+
+  <div id="cd2"></div>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div id="pg-admin" class="pg">
+  <div class="sec-t">⚙️ لوحة الإدارة الذكية</div>
+  <div class="sec-s">إدارة وتحديث التظلمات مع مساعد AI للردود الرسمية والإحصائيات</div>
+
+  <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap">
+    <select id="af" onchange="rTbl()" style="flex:1">
+      <option value="">الكل</option>
+      <option value="PT">العلاج الطبيعي</option>
+      <option value="CS">الحاسبات والمعلومات</option>
+      <option value="BUS">إدارة الأعمال</option>
+      <option value="ENG">الهندسة</option>
+      <option value="ART">الفنون</option>
+    </select>
+    <button class="btn btn-sm b-ghost" onclick="rTbl()">تحديث</button>
+    <button class="btn btn-sm b-indigo" onclick="aiStats()">إحصائيات AI ↗️</button>
+    <button class="btn btn-sm b-ghost" onclick="aiPolicyAdvice()">نصائح AI للسياسات ↗️</button>
+  </div>
+
+  <div class="tbl-wrap" style="margin-bottom:14px">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:35px">#</th>
+          <th style="width:80px">الطالب</th>
+          <th style="width:40px">الرقم</th>
+          <th style="width:70px">الكلية</th>
+          <th style="width:80px">المادة</th>
+          <th style="width:70px">النوع</th>
+          <th style="width:70px">الحالة</th>
+          <th style="width:40px">اختر</th>
+        </tr>
+      </thead>
+      <tbody id="atb">
+        <tr><td colspan="8" style="text-align:center;padding:20px;color:var(--dim)">لا توجد تظلمات بعد</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text)">تحديث حالة تظلم</div>
+    <div class="fl2">
+      <div class="fg"><label class="lbl">رقم التظلم</label><input id="aid" type="number" min="1" placeholder="أدخل الرقم"></div>
+      <div class="fg">
+        <label class="lbl">الحالة الجديدة</label>
+        <select id="ast">
+          <option value="0">قيد الانتظار</option>
+          <option value="1">قيد المراجعة</option>
+          <option value="2">تم الحل</option>
+          <option value="3">مرفوض</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="lbl">ملاحظة الإدارة</label><textarea id="an" placeholder="اكتب ملاحظة الإدارة هنا..."></textarea></div>
+    <div id="aa" class="alert"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px">
+      <button class="btn btn-sm b-green" onclick="saveUpd()">حفظ التحديث</button>
+      <button class="btn btn-sm b-indigo" onclick="aiReply()">رد رسمي AI ↗️</button>
+      <button class="btn btn-sm b-ghost" onclick="aiScoreGrievance()">تقييم AI ↗️</button>
+    </div>
+  </div>
+
+  <div class="ai-box">
+    <div class="ai-hd"><span class="ai-title">Claude AI — مساعد الإدارة</span></div>
+    <div id="ai-ad" class="ai-out">اختر تظلم من الجدول ثم استخدم أزرار AI للحصول على ردود رسمية، تقييمات، أو إحصائيات ذكية.</div>
+  </div>
+</div>
+
+<!-- ═══ OOP C++ ═══ -->
+<div id="pg-oop" class="pg">
+  <div class="sec-t">🔷 OOP C++ — الكود الكامل</div>
+  <div class="sec-s">الكود الكامل لنظام التظلم بـ C++ مع Qt — OOP كامل + Claude AI</div>
+
+  <!-- Tab bar -->
+  <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px">
+    <button class="btn btn-sm b-indigo" id="oop-tab-code"  onclick="oopTab('code')" >📄 الكود الكامل</button>
+    <button class="btn btn-sm b-ghost"  id="oop-tab-diag"  onclick="oopTab('diag')" >🗂 مخطط الكلاسات</button>
+    <button class="btn btn-sm b-ghost"  id="oop-tab-pro"   onclick="oopTab('pro')"  >⚙️ ملف .pro</button>
+    <div style="margin-right:auto;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-sm b-ghost" onclick="aiOopFull()">شرح AI ↗️</button>
+      <button class="btn btn-sm b-ghost" onclick="aiOopComparison()">مقارنة Java ↗️</button>
+      <button class="btn btn-sm b-ghost" onclick="aiOopBestPractices()">أفضل الممارسات ↗️</button>
+      <button class="btn btn-sm" onclick="copyAllCode()" style="background:var(--green);border-color:var(--green);color:#fff">📋 نسخ الكود</button>
+    </div>
+  </div>
+
+  <!-- AI box -->
+  <div class="ai-box" style="margin-bottom:14px">
+    <div class="ai-hd"><span class="ai-title">Claude AI — مساعد OOP</span></div>
+    <div id="ai-oop" class="ai-out">اضغط أي زر AI للحصول على شرح مفصل لمفاهيم البرمجة الكائنية المستخدمة في هذا النظام.</div>
+  </div>
+
+  <!-- ── TAB: FULL CODE ── -->
+  <div id="oop-code" class="oop-tab-panel">
+    <!-- Jump links -->
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <span style="font-size:11px;color:var(--muted);align-self:center">انتقل إلى:</span>
+      <button class="btn btn-sm b-ghost" onclick="jumpTo('sec-includes')">Includes</button>
+      <button class="btn btn-sm b-ghost" onclick="jumpTo('sec-subject')">Subject</button>
+      <button class="btn btn-sm b-ghost" onclick="jumpTo('sec-grievance')">Grievance</button>
+      <button class="btn btn-sm b-ghost" onclick="jumpTo('sec-college')">College</button>
+      <button class="btn btn-sm b-ghost" onclick="jumpTo('sec-colleges')">الكليات</button>
+      <button class="btn btn-sm b-ghost" onclick="jumpTo('sec-university')">University</button>
+      <button class="btn btn-sm b-ghost" onclick="jumpTo('sec-ai')">ClaudeAI</button>
+      <button class="btn btn-sm b-ghost" onclick="jumpTo('sec-mainwin')">MainWindow</button>
+      <button class="btn btn-sm b-ghost" onclick="jumpTo('sec-main')">main()</button>
+    </div>
+
+    <div id="cpp-viewer" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r);overflow:auto;max-height:680px;direction:ltr">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--card2);border-bottom:1px solid var(--border);direction:rtl">
+        <span style="font-size:11px;font-weight:700;color:var(--muted);font-family:'JetBrains Mono',monospace">main.cpp — جامعة الابتكار</span>
+        <span id="line-count" style="font-size:10px;color:var(--dim)"></span>
+      </div>
+      <pre id="cpp-pre" style="margin:0;padding:16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.75;color:#e2e8f0;white-space:pre;tab-size:4"></pre>
+    </div>
+  </div>
+
+  <!-- ── TAB: CLASS DIAGRAM ── -->
+  <div id="oop-diag" class="oop-tab-panel" style="display:none">
+    <div class="g2">
+      <div class="oop-card" style="--oop-c:var(--pink)">
+        <div class="oop-tag">ABSTRACT CLASS</div>
+        <div class="oop-t">College</div>
+        <div class="oop-d">الكلاس الأب — يحتوي pure virtual methods تُجبر الفروع على تطبيقها</div>
+        <div class="code-block"><span class="code-kw">class</span> <span class="code-cls">College</span> {<br><span class="code-kw">protected:</span><br>&nbsp;&nbsp;QString name;<br>&nbsp;&nbsp;QVector&lt;<span class="code-cls">AcademicYear</span>&gt; years;<br><span class="code-kw">public:</span><br>&nbsp;&nbsp;<span class="code-kw">virtual void</span> <span class="code-fn">buildCurriculum</span>() = 0;<br>&nbsp;&nbsp;<span class="code-kw">virtual</span> QString <span class="code-fn">getIcon</span>() <span class="code-kw">const</span> = 0;<br>&nbsp;&nbsp;<span class="code-kw">virtual</span> QString <span class="code-fn">getColor</span>() <span class="code-kw">const</span> = 0;<br>&nbsp;&nbsp;<span class="code-kw">virtual</span> ~<span class="code-cls">College</span>() {}<br>};</div>
+      </div>
+      <div class="oop-card" style="--oop-c:var(--cyan)">
+        <div class="oop-tag">INHERITANCE + POLYMORPHISM</div>
+        <div class="oop-t">5 كلاسات ترث من College</div>
+        <div class="oop-d">كل كلية تُعيد تعريف buildCurriculum بمناهجها الخاصة</div>
+        <div class="code-block"><span class="code-kw">class</span> <span class="code-cls">PhysicalTherapyCollege</span><br>&nbsp;&nbsp;&nbsp;&nbsp;: <span class="code-kw">public</span> <span class="code-cls">College</span> {<br><span class="code-kw">public:</span><br>&nbsp;&nbsp;<span class="code-kw">void</span> <span class="code-fn">buildCurriculum</span>() <span class="code-kw">override</span>;<br>&nbsp;&nbsp;QString <span class="code-fn">getIcon</span>() <span class="code-kw">const override</span>;<br>&nbsp;&nbsp;QString <span class="code-fn">getColor</span>() <span class="code-kw">const override</span>;<br>};<br><span class="code-cm">// CS, BUS, ENG, ART — نفس البنية</span></div>
+      </div>
+      <div class="oop-card" style="--oop-c:var(--amber)">
+        <div class="oop-tag">SINGLETON PATTERN</div>
+        <div class="oop-t">University — نسخة واحدة</div>
+        <div class="oop-d">نمط Singleton يضمن وجود كائن واحد فقط طوال عمر البرنامج</div>
+        <div class="code-block"><span class="code-kw">class</span> <span class="code-cls">University</span> {<br>&nbsp;&nbsp;<span class="code-cls">University</span>() { <span class="code-cm">/* private */</span> }<br><span class="code-kw">public:</span><br>&nbsp;&nbsp;<span class="code-kw">static</span> <span class="code-cls">University</span>&amp; <span class="code-fn">inst</span>() {<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">static</span> <span class="code-cls">University</span> u;<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">return</span> u;<br>&nbsp;&nbsp;}<br>&nbsp;&nbsp;QVector&lt;<span class="code-cls">College</span>*&gt; colleges;<br>&nbsp;&nbsp;QVector&lt;<span class="code-cls">Grievance</span>&gt; grievances;<br>};</div>
+      </div>
+      <div class="oop-card" style="--oop-c:var(--green)">
+        <div class="oop-tag">ENCAPSULATION + ENUM CLASS</div>
+        <div class="oop-t">Grievance + GStatus</div>
+        <div class="oop-d">تغليف كامل للبيانات مع type-safe enum للحالات</div>
+        <div class="code-block"><span class="code-kw">enum class</span> <span class="code-cls">GStatus</span> {<br>&nbsp;&nbsp;Pending, UnderReview,<br>&nbsp;&nbsp;Resolved, Rejected<br>};<br><span class="code-kw">class</span> <span class="code-cls">Grievance</span> {<br><span class="code-kw">private:</span><br>&nbsp;&nbsp;<span class="code-kw">static int</span> counter;<br>&nbsp;&nbsp;<span class="code-kw">int</span> id; QString name;<br>&nbsp;&nbsp;<span class="code-cls">GStatus</span> status;<br>&nbsp;&nbsp;QString aiAnalysis;<br><span class="code-kw">public:</span><br>&nbsp;&nbsp;QString <span class="code-fn">statusText</span>() <span class="code-kw">const</span>;<br>};</div>
+      </div>
+      <div class="oop-card" style="--oop-c:var(--indigo);grid-column:span 2">
+        <div class="oop-tag">QObject INHERITANCE + COMPOSITION + std::function</div>
+        <div class="oop-t">ClaudeAI — كلاس الذكاء الاصطناعي</div>
+        <div class="oop-d">يرث من QObject لـ Qt signals/slots ويستخدم QNetworkAccessManager للتواصل غير المتزامن مع Claude API عبر callbacks</div>
+        <div class="code-block" style="columns:2;gap:24px"><span class="code-kw">class</span> <span class="code-cls">ClaudeAI</span> : <span class="code-kw">public</span> <span class="code-cls">QObject</span> {<br>&nbsp;&nbsp;Q_OBJECT<br><span class="code-kw">private:</span><br>&nbsp;&nbsp;<span class="code-cls">QNetworkAccessManager</span>* net;<br><span class="code-kw">public:</span><br>&nbsp;&nbsp;<span class="code-kw">explicit</span> <span class="code-cls">ClaudeAI</span>(<span class="code-cls">QObject</span>* p=nullptr);<br>&nbsp;&nbsp;<span class="code-kw">void</span> <span class="code-fn">analyze</span>(QString prompt,<br>&nbsp;&nbsp;&nbsp;&nbsp;std::function&lt;<span class="code-kw">void</span>(QString)&gt; cb);<br>&nbsp;&nbsp;<span class="code-kw">void</span> <span class="code-fn">analyzeGrievance</span>(Grievance&amp;, cb);<br>&nbsp;&nbsp;<span class="code-kw">void</span> <span class="code-fn">generateAdminReply</span>(Grievance&amp;, cb);<br>&nbsp;&nbsp;<span class="code-kw">void</span> <span class="code-fn">generateStats</span>(QVector&lt;Grievance&gt;&amp;, cb);<br>};</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: .pro FILE ── -->
+  <div id="oop-pro" class="oop-tab-panel" style="display:none">
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:12px">📄 GrievanceSystem.pro — Qt Project File</div>
+      <div class="code-block" style="font-size:13px;line-height:2">
+<span class="code-cm">#─────────────────────────────────────────</span><br>
+<span class="code-cm">#  جامعة الابتكار — نظام التظلم</span><br>
+<span class="code-cm">#  Qt Project Configuration File</span><br>
+<span class="code-cm">#─────────────────────────────────────────</span><br>
+<br>
+<span class="code-kw">QT</span>       += core gui widgets <span style="color:var(--amber)">network</span><br>
+<span class="code-kw">CONFIG</span>   += c++17<br>
+<span class="code-kw">TARGET</span>    = GrievanceSystem<br>
+<span class="code-kw">TEMPLATE</span>  = app<br>
+<span class="code-kw">SOURCES</span>  += main.cpp<br>
+<br>
+<span class="code-cm"># Disable deprecated Qt warnings</span><br>
+<span class="code-kw">DEFINES</span>  += QT_DEPRECATED_WARNINGS<br>
+<br>
+<span class="code-cm">#─────────────────────────────────────────</span><br>
+<span class="code-cm">#  How to Build & Run:</span><br>
+<span class="code-cm">#</span><br>
+<span class="code-cm">#  1. Open Qt Creator</span><br>
+<span class="code-cm">#  2. File → Open → GrievanceSystem.pro</span><br>
+<span class="code-cm">#  3. Press ▶️ Run  (Ctrl+R)</span><br>
+<span class="code-cm">#</span><br>
+<span class="code-cm">#  OR via command line:</span><br>
+<span class="code-cm">#    qmake GrievanceSystem.pro</span><br>
+<span class="code-cm">#    make          ← Linux/Mac</span><br>
+<span class="code-cm">#    mingw32-make  ← Windows</span><br>
+<span class="code-cm">#    ./GrievanceSystem</span><br>
+<span class="code-cm">#─────────────────────────────────────────</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px">🧩 OOP Concepts Summary</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+        <div style="background:var(--bg3);border-radius:var(--r2);padding:10px;border-right:3px solid var(--pink)">
+          <div style="font-size:10px;font-weight:700;color:var(--pink);margin-bottom:3px">ABSTRACTION</div>
+          <div style="font-size:11px;color:var(--muted)">College — abstract class مع pure virtual methods</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r2);padding:10px;border-right:3px solid var(--cyan)">
+          <div style="font-size:10px;font-weight:700;color:var(--cyan);margin-bottom:3px">INHERITANCE</div>
+          <div style="font-size:11px;color:var(--muted)">5 كلاسات كليات ترث من College</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r2);padding:10px;border-right:3px solid var(--blue)">
+          <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">POLYMORPHISM</div>
+          <div style="font-size:11px;color:var(--muted)">buildCurriculum() مختلف في كل كلية</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r2);padding:10px;border-right:3px solid var(--green)">
+          <div style="font-size:10px;font-weight:700;color:var(--green);margin-bottom:3px">ENCAPSULATION</div>
+          <div style="font-size:11px;color:var(--muted)">Grievance — private members + public getters</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r2);padding:10px;border-right:3px solid var(--amber)">
+          <div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:3px">SINGLETON</div>
+          <div style="font-size:11px;color:var(--muted)">University — نسخة واحدة فقط</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r2);padding:10px;border-right:3px solid var(--indigo)">
+          <div style="font-size:10px;font-weight:700;color:var(--indigo);margin-bottom:3px">COMPOSITION</div>
+          <div style="font-size:11px;color:var(--muted)">University تحتوي QVector&lt;College*&gt;</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- end .app -->
+
+<script>
+// ═══════════════════════════════════════════
+//  OOP DATA MODEL (mirrored from C++)
+// ═══════════════════════════════════════════
+
+var GV = [], CNT = 0;
+var GStatus = {Pending:0, UnderReview:1, Resolved:2, Rejected:3};
+
+var CN  = {PT:"العلاج الطبيعي", CS:"الحاسبات والمعلومات", BUS:"إدارة الأعمال", ENG:"الهندسة", ART:"الفنون"};
+var CI  = {PT:"🩺", CS:"💻", BUS:"📊", ENG:"⚙️", ART:"🎨"};
+var CC  = {PT:"#0EA5E9", CS:"#8B5CF6", BUS:"#F59E0B", ENG:"#EF4444", ART:"#EC4899"};
+var STS = ["قيد الانتظار","قيد المراجعة","تم الحل","مرفوض"];
+var SBC = ["b-pend","b-rev","b-res","b-rej"];
+
+// Curriculum data — mirrors AcademicYear/Semester/Subject classes
+var CUR = {
+  PT:{years:[
+    {l:"السنة الأولى",
+      s1:[{c:"PT101",n:"تشريح (1)",h:3},{c:"PT102",n:"فسيولوجيا (1)",h:3},{c:"PT103",n:"كيمياء حيوية",h:2},{c:"PT104",n:"لغة إنجليزية",h:2},{c:"PT105",n:"مهارات التفكير",h:2}],
+      s2:[{c:"PT111",n:"تشريح (2)",h:3},{c:"PT112",n:"فسيولوجيا (2)",h:3},{c:"PT113",n:"علم الأحياء الخلوي",h:2},{c:"PT114",n:"مقدمة في العلاج الطبيعي",h:3},{c:"PT115",n:"إحصاء طبي",h:2}]},
+    {l:"السنة الثانية",
+      s1:[{c:"PT201",n:"أمراض جهاز العظام",h:3},{c:"PT202",n:"العلاج بالحرارة والكهرباء",h:3},{c:"PT203",n:"علم العضلات والحركة",h:3},{c:"PT204",n:"تمريض عام",h:2},{c:"PT205",n:"مبادئ التأهيل",h:2}],
+      s2:[{c:"PT211",n:"علاج أمراض القلب والصدر",h:3},{c:"PT212",n:"علاج بالتمرينات (1)",h:3},{c:"PT213",n:"الأعصاب والعلاج الطبيعي",h:3},{c:"PT214",n:"طب الطوارئ",h:2},{c:"PT215",n:"تدريب ميداني (1)",h:2}]},
+    {l:"السنة الثالثة",
+      s1:[{c:"PT301",n:"علاج بالتمرينات (2)",h:3},{c:"PT302",n:"تأهيل ذوي الاحتياجات الخاصة",h:3},{c:"PT303",n:"علاج طبيعي رياضي",h:3},{c:"PT304",n:"إدارة مرافق العلاج الطبيعي",h:2},{c:"PT305",n:"تدريب ميداني (2)",h:2}],
+      s2:[{c:"PT311",n:"مشروع التخرج",h:4},{c:"PT312",n:"أخلاقيات المهنة",h:2},{c:"PT313",n:"تدريب سريري متقدم",h:4},{c:"PT314",n:"بحث علمي",h:2}]}
+  ]},
+  CS:{years:[
+    {l:"السنة الأولى",
+      s1:[{c:"CS101",n:"برمجة (1) C++",h:3},{c:"CS102",n:"رياضيات (1)",h:3},{c:"CS103",n:"مقدمة في الحوسبة",h:2},{c:"CS104",n:"لغة إنجليزية",h:2},{c:"CS105",n:"إلكترونيات رقمية",h:3}],
+      s2:[{c:"CS111",n:"برمجة (2) Python",h:3},{c:"CS112",n:"رياضيات (2)",h:3},{c:"CS113",n:"هياكل البيانات",h:3},{c:"CS114",n:"أنظمة تشغيل",h:2},{c:"CS115",n:"إحصاء",h:2}]},
+    {l:"السنة الثانية",
+      s1:[{c:"CS201",n:"قواعد بيانات",h:3},{c:"CS202",n:"خوارزميات",h:3},{c:"CS203",n:"شبكات حاسوب",h:3},{c:"CS204",n:"برمجة كائنية OOP",h:3},{c:"CS205",n:"رياضيات منفصلة",h:2}],
+      s2:[{c:"CS211",n:"تصميم قواعد البيانات",h:3},{c:"CS212",n:"تطوير تطبيقات الويب",h:3},{c:"CS213",n:"أمن المعلومات",h:3},{c:"CS214",n:"برمجة موبايل",h:3},{c:"CS215",n:"تدريب ميداني",h:2}]},
+    {l:"السنة الثالثة",
+      s1:[{c:"CS301",n:"ذكاء اصطناعي",h:3},{c:"CS302",n:"تعلم الآلة",h:3},{c:"CS303",n:"هندسة البرمجيات",h:3},{c:"CS304",n:"الحوسبة السحابية",h:2},{c:"CS305",n:"مشروع (1)",h:2}],
+      s2:[{c:"CS311",n:"مشروع التخرج",h:4},{c:"CS312",n:"أخلاقيات الحوسبة",h:2},{c:"CS313",n:"تدريب متقدم",h:4},{c:"CS314",n:"إنترنت الأشياء IoT",h:2}]}
+  ]},
+  BUS:{years:[
+    {l:"السنة الأولى",
+      s1:[{c:"BUS101",n:"مبادئ الإدارة",h:3},{c:"BUS102",n:"مبادئ المحاسبة (1)",h:3},{c:"BUS103",n:"الاقتصاد الجزئي",h:3},{c:"BUS104",n:"لغة إنجليزية تجارية",h:2},{c:"BUS105",n:"رياضيات الأعمال",h:2}],
+      s2:[{c:"BUS111",n:"مبادئ التسويق",h:3},{c:"BUS112",n:"مبادئ المحاسبة (2)",h:3},{c:"BUS113",n:"الاقتصاد الكلي",h:3},{c:"BUS114",n:"إحصاء الأعمال",h:3},{c:"BUS115",n:"مهارات الاتصال",h:2}]},
+    {l:"السنة الثانية",
+      s1:[{c:"BUS201",n:"إدارة الموارد البشرية",h:3},{c:"BUS202",n:"محاسبة التكاليف",h:3},{c:"BUS203",n:"القانون التجاري",h:2},{c:"BUS204",n:"إدارة العمليات",h:3},{c:"BUS205",n:"سلوك المنظمات",h:2}],
+      s2:[{c:"BUS211",n:"الإدارة المالية",h:3},{c:"BUS212",n:"بحوث التسويق",h:3},{c:"BUS213",n:"إدارة المشاريع",h:3},{c:"BUS214",n:"نظم المعلومات الإدارية",h:2},{c:"BUS215",n:"تدريب ميداني",h:2}]},
+    {l:"السنة الثالثة",
+      s1:[{c:"BUS301",n:"الإدارة الاستراتيجية",h:3},{c:"BUS302",n:"ريادة الأعمال",h:3},{c:"BUS303",n:"التسويق الرقمي",h:3},{c:"BUS304",n:"الاستثمار والأوراق المالية",h:3},{c:"BUS305",n:"مشروع (1)",h:2}],
+      s2:[{c:"BUS311",n:"مشروع التخرج",h:4},{c:"BUS312",n:"أخلاقيات الأعمال",h:2},{c:"BUS313",n:"تدريب احترافي",h:4},{c:"BUS314",n:"إدارة الجودة الشاملة",h:2}]}
+  ]},
+  ENG:{years:[
+    {l:"السنة الأولى",
+      s1:[{c:"ENG101",n:"رياضيات هندسية (1)",h:4},{c:"ENG102",n:"فيزياء هندسية",h:3},{c:"ENG103",n:"كيمياء هندسية",h:2},{c:"ENG104",n:"رسم هندسي",h:2},{c:"ENG105",n:"لغة إنجليزية",h:2}],
+      s2:[{c:"ENG111",n:"رياضيات هندسية (2)",h:4},{c:"ENG112",n:"ميكانيكا هندسية",h:3},{c:"ENG113",n:"دوائر كهربائية (1)",h:3},{c:"ENG114",n:"مواد هندسية",h:3},{c:"ENG115",n:"برمجة للمهندسين",h:2}]},
+    {l:"السنة الثانية",
+      s1:[{c:"ENG201",n:"دوائر كهربائية (2)",h:3},{c:"ENG202",n:"ميكانيكا المواد",h:3},{c:"ENG203",n:"الإلكترونيات",h:3},{c:"ENG204",n:"ثرموديناميكا",h:3},{c:"ENG205",n:"إحصاء هندسي",h:2}],
+      s2:[{c:"ENG211",n:"نظم التحكم التلقائي",h:3},{c:"ENG212",n:"ميكانيكا الموائع",h:3},{c:"ENG213",n:"معالجة الإشارات",h:3},{c:"ENG214",n:"هندسة البرمجيات",h:2},{c:"ENG215",n:"تدريب ميداني",h:2}]},
+    {l:"السنة الثالثة",
+      s1:[{c:"ENG301",n:"محطات الطاقة",h:3},{c:"ENG302",n:"الطاقة المتجددة",h:3},{c:"ENG303",n:"الروبوتات والتحكم",h:3},{c:"ENG304",n:"شبكات الطاقة",h:3},{c:"ENG305",n:"مشروع (1)",h:2}],
+      s2:[{c:"ENG311",n:"مشروع التخرج",h:4},{c:"ENG312",n:"إدارة المشاريع الهندسية",h:2},{c:"ENG313",n:"تدريب صناعي",h:4},{c:"ENG314",n:"أخلاقيات المهنة",h:2}]}
+  ]},
+  ART:{years:[
+    {l:"السنة الأولى",
+      s1:[{c:"ART101",n:"تاريخ الفن",h:2},{c:"ART102",n:"أسس التصميم",h:3},{c:"ART103",n:"الرسم والتخطيط",h:3},{c:"ART104",n:"لغة إنجليزية",h:2},{c:"ART105",n:"نظرية اللون",h:2}],
+      s2:[{c:"ART111",n:"تصوير فوتوغرافي",h:3},{c:"ART112",n:"تصميم جرافيك (1)",h:3},{c:"ART113",n:"نحت وتشكيل",h:3},{c:"ART114",n:"الفن التشكيلي",h:2},{c:"ART115",n:"مهارات التقديم",h:2}]},
+    {l:"السنة الثانية",
+      s1:[{c:"ART201",n:"تصميم جرافيك (2)",h:3},{c:"ART202",n:"الرسوم المتحركة",h:3},{c:"ART203",n:"تصميم الأزياء",h:3},{c:"ART204",n:"الفنون الرقمية",h:3},{c:"ART205",n:"فلسفة الجمال",h:2}],
+      s2:[{c:"ART211",n:"تصميم الإعلانات",h:3},{c:"ART212",n:"التصوير السينمائي",h:3},{c:"ART213",n:"فنون الطباعة",h:2},{c:"ART214",n:"إدارة المعارض",h:2},{c:"ART215",n:"تدريب إبداعي",h:2}]},
+    {l:"السنة الثالثة",
+      s1:[{c:"ART301",n:"تصميم واجهات UI/UX",h:3},{c:"ART302",n:"فيديو وموشن جرافيك",h:3},{c:"ART303",n:"تصوير إعلاني",h:3},{c:"ART304",n:"إدارة الأعمال الإبداعية",h:2},{c:"ART305",n:"مشروع (1)",h:2}],
+      s2:[{c:"ART311",n:"معرض التخرج والمشروع",h:4},{c:"ART312",n:"أخلاقيات الفن والنشر",h:2},{c:"ART313",n:"تدريب احترافي",h:4},{c:"ART314",n:"الفن في المجتمع",h:2}]}
+  ]}
+};
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+function go(id) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('act'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('act'));
+  document.getElementById('pg-' + id).classList.add('act');
+  var map = {home:0,submit:1,track:2,cur:3,admin:4,oop:5};
+  document.querySelectorAll('.nb')[map[id]].classList.add('act');
+}
+
+// ═══════════════════════════════════════════
+//  FORM LOGIC
+// ═══════════════════════════════════════════
+function uYr() {
+  var y = document.getElementById('sy');
+  y.innerHTML = '<option value="">-- اختر السنة --</option>';
+  if (!document.getElementById('sc').value) return;
+  ['السنة الأولى','السنة الثانية','السنة الثالثة'].forEach((l,i) => {
+    y.innerHTML += `<option value="${i+1}">${l}</option>`;
+  });
+  uSub();
+}
+
+function uSub() {
+  var col = document.getElementById('sc').value;
+  var yr  = document.getElementById('sy').value;
+  var sem = document.getElementById('ss').value;
+  var sb  = document.getElementById('sb');
+  sb.innerHTML = '<option value="">-- اختر المادة --</option>';
+  if (!col || !yr || !sem || !CUR[col]) return;
+  var year = CUR[col].years[yr - 1];
+  if (!year) return;
+  (sem == '1' ? year.s1 : year.s2).forEach(s => {
+    sb.innerHTML += `<option value="${s.c}">${s.c} — ${s.n}</option>`;
+  });
+}
+
+function showAl(id, msg, cls) {
+  var e = document.getElementById(id);
+  e.textContent = msg;
+  e.className = 'alert ' + cls + ' on';
+  setTimeout(() => e.classList.remove('on'), 5000);
+}
+
+function setAI(id, msg, thinking) {
+  var e = document.getElementById(id);
+  e.innerHTML = thinking
+    ? `<span class="ai-thinking">${msg}</span>`
+    : msg;
+}
+
+// ═══════════════════════════════════════════
+//  GRIEVANCE — Grievance Class logic
+// ═══════════════════════════════════════════
+function subG() {
+  var n  = document.getElementById('sn').value.trim();
+  var i  = document.getElementById('si').value.trim();
+  var c  = document.getElementById('sc').value;
+  var yr = document.getElementById('sy').value;
+  var s  = document.getElementById('ss').value;
+  var b  = document.getElementById('sb').value;
+  var t  = document.getElementById('st').value;
+  var d  = document.getElementById('sd').value.trim();
+
+  if (!n||!i||!c||!yr||!s||!b||!t||!d) {
+    showAl('sa','⚠️ يرجى تعبئة جميع الحقول بدقة','a-w'); return;
+  }
+
+  CNT++;
+  var yls = ['السنة الأولى','السنة الثانية','السنة الثالثة'];
+  var g = {
+    id: CNT, name: n, sid: i, col: c, colName: CN[c],
+    year: yls[yr-1], sem: s=='1'?'ترم أول':'ترم ثاني',
+    sub: b, type: t, desc: d,
+    status: GStatus.Pending, note: '', aiAnalysis: '', score: 0,
+    date: new Date().toLocaleDateString('ar-EG')
+  };
+  GV.push(g);
+
+  showAl('sa', `✅ تم تقديم التظلم بنجاح! رقمك المرجعي: ${CNT} — احفظ هذا الرقم للمتابعة`, 'a-s');
+  setAI('ai-sr', 'تم تقديم التظلم رقم ' + CNT + '. اضغط "تحليل سريع" أو "تحليل عميق" للحصول على تقييم AI.', false);
+  document.getElementById('score-wrap').style.display = 'none';
+  clrF(true);
+}
+
+function clrF(keep) {
+  ['sn','si','sd'].forEach(id => document.getElementById(id).value = '');
+  ['sc','sy','ss','sb','st'].forEach(id => document.getElementById(id).selectedIndex = 0);
+  if (!keep) document.getElementById('sa').classList.remove('on');
+}
+
+// ═══════════════════════════════════════════
+//  TRACK
+// ═══════════════════════════════════════════
+function trkG() {
+  var id = parseInt(document.getElementById('tid').value);
+  var g  = GV.find(x => x.id === id);
+  var el = document.getElementById('tr');
+  el.className = 'tr-card on';
+
+  if (!g) {
+    el.innerHTML = '<p style="color:var(--red);font-weight:700">❌ لم يُعثر على تظلم بهذا الرقم. تأكد من الرقم المرجعي.</p>';
+    return;
+  }
+
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <div style="font-size:16px;font-weight:700">تظلم رقم #${g.id}</div>
+      <span class="badge ${SBC[g.status]}">${STS[g.status]}</span>
+    </div>
+    <div class="divider"></div>
+    <div class="info-grid">
+      <div class="info-item"><label>الاسم الكامل</label><span>${g.name}</span></div>
+      <div class="info-item"><label>الرقم الجامعي</label><span>${g.sid}</span></div>
+      <div class="info-item"><label>الكلية</label><span>${CI[g.col]} ${g.colName}</span></div>
+      <div class="info-item"><label>السنة / الترم</label><span>${g.year} / ${g.sem}</span></div>
+      <div class="info-item"><label>المادة</label><span>${g.sub}</span></div>
+      <div class="info-item"><label>نوع التظلم</label><span>${g.type}</span></div>
+      <div class="info-item"><label>تاريخ التقديم</label><span>${g.date}</span></div>
+      ${g.score ? `<div class="info-item"><label>تقييم AI</label><span style="color:var(--indigo);font-weight:700">${g.score}/100</span></div>` : ''}
+    </div>
+    <div style="margin-top:10px">
+      <div class="lbl">تفاصيل التظلم</div>
+      <div style="background:var(--bg3);border-radius:var(--r2);padding:12px;font-size:12px;line-height:1.7;color:var(--text)">${g.desc}</div>
+    </div>
+    ${g.note ? `<div style="margin-top:10px"><div class="lbl">ملاحظة الإدارة</div><div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);border-radius:var(--r2);padding:12px;font-size:12px;color:#93c5fd;line-height:1.7">${g.note}</div></div>` : ''}
+    ${g.aiAnalysis ? `<div style="margin-top:10px"><div class="lbl" style="color:var(--green)">تحليل Claude AI</div><div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:var(--r2);padding:12px;font-size:12px;color:#6ee7b7;line-height:1.8;white-space:pre-wrap">${g.aiAnalysis}</div></div>` : ''}
+  `;
+}
+
+// ═══════════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════════
+function rTbl() {
+  var f    = document.getElementById('af').value;
+  var list = f ? GV.filter(g => g.col === f) : GV;
+  var tb   = document.getElementById('atb');
+
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--dim)">لا توجد تظلمات بعد</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map(g => `
+    <tr>
+      <td>${g.id}</td>
+      <td title="${g.name}">${g.name.substring(0,10)}</td>
+      <td>${g.sid.substring(0,8)}</td>
+      <td>${CI[g.col]}</td>
+      <td title="${g.sub}">${g.sub.substring(0,12)}</td>
+      <td title="${g.type}">${g.type.substring(0,10)}</td>
+      <td><span class="badge ${SBC[g.status]}">${STS[g.status]}</span></td>
+      <td><button class="btn btn-sm b-ghost" style="padding:3px 8px;font-size:10px" onclick="selG(${g.id})">اختر</button></td>
+    </tr>`).join('');
+}
+
+function selG(id) { document.getElementById('aid').value = id; }
+
+function saveUpd() {
+  var id = parseInt(document.getElementById('aid').value);
+  var g  = GV.find(x => x.id === id);
+  if (!g) { showAl('aa','❌ لا يوجد تظلم بهذا الرقم','a-e'); return; }
+  g.status = parseInt(document.getElementById('ast').value);
+  g.note   = document.getElementById('an').value.trim();
+  showAl('aa', `✅ تم تحديث التظلم رقم ${id} بنجاح`, 'a-s');
+  rTbl();
+}
+
+// ═══════════════════════════════════════════
+//  CURRICULUM
+// ═══════════════════════════════════════════
+function showCur() {
+  var col = document.getElementById('cc').value;
+  if (!col) return;
+  var d   = CUR[col];
+  var clr = CC[col];
+  var ic  = CI[col];
+
+  var html = `<div style="background:${clr};border-radius:var(--r);padding:14px 18px;margin-bottom:14px;font-size:15px;font-weight:700;color:#fff">${ic} ${CN[col]}</div>`;
+
+  d.years.forEach((yr, yi) => {
+    html += `<div class="cur-yr" style="--cur-c:${clr}">
+      <div class="cur-yr-t">📅 ${yr.l}</div>
+      <div class="tabs-row">
+        <button class="tab-b act" id="tb-${col}-${yi}-1" onclick="swT('${col}',${yi},1)" style="color:${clr};border-color:${clr}">ترم أول</button>
+        <button class="tab-b" id="tb-${col}-${yi}-2" onclick="swT('${col}',${yi},2)">ترم ثاني</button>
+      </div>
+      <div id="sm-${col}-${yi}-1">`;
+    yr.s1.forEach(s => {
+      html += `<div class="sub-row" style="border-right-color:${clr}">
+        <span class="sub-code" style="color:${clr}">${s.c}</span>
+        <span class="sub-name">${s.n}</span>
+        <span class="sub-hrs">${s.h} ساعات</span></div>`;
+    });
+    html += `</div><div id="sm-${col}-${yi}-2" style="display:none">`;
+    yr.s2.forEach(s => {
+      html += `<div class="sub-row" style="border-right-color:${clr}">
+        <span class="sub-code" style="color:${clr}">${s.c}</span>
+        <span class="sub-name">${s.n}</span>
+        <span class="sub-hrs">${s.h} ساعات</span></div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  document.getElementById('cd2').innerHTML = html;
+}
+
+function swT(col, yi, sem) {
+  [1,2].forEach(s => {
+    document.getElementById('sm-'+col+'-'+yi+'-'+s).style.display = s==sem ? 'block':'none';
+    var tb = document.getElementById('tb-'+col+'-'+yi+'-'+s);
+    var clr = CC[col];
+    if (s == sem) { tb.classList.add('act'); tb.style.color=clr; tb.style.borderColor=clr; }
+    else { tb.classList.remove('act'); tb.style.color=''; tb.style.borderColor=''; }
+  });
+}
+
+// ═══════════════════════════════════════════
+//  AI FUNCTIONS — ClaudeAI class logic
+//  All send prompts to Claude via sendPrompt()
+// ═══════════════════════════════════════════
+function aiHomeAnalysis() {
+  var prompt = `أنت خبير في أنظمة إدارة الجامعات والذكاء الاصطناعي. اشرح بالتفصيل كيف يعمل نظام التظلم الأكاديمي لجامعة الابتكار المدعوم بـ Claude AI:
+
+النظام يشمل:
+- 5 كليات (علاج طبيعي، حاسبات، أعمال، هندسة، فنون)
+- 3 سنوات دراسية لكل كلية مع ترمين لكل سنة
+- 60+ مادة دراسية موزعة على الكليات
+- ذكاء اصطناعي Claude AI لتحليل التظلمات وتقييمها من 100 نقطة
+- لوحة إدارة ذكية لمتابعة التظلمات
+- هيكل OOP C++ مبني على Qt Framework
+
+اشرح:
+1. كيف يُحلل AI التظلمات ويقيّمها
+2. فوائد دمج الذكاء الاصطناعي في منظومة التظلم
+3. كيف يحمي النظام حقوق الطالب
+4. مستقبل مثل هذه الأنظمة في الجامعات العربية
+
+باللغة العربية بشكل شامل ومفصل.`;
+  sendPrompt(prompt);
+}
+
+function aiQuickAnalyze() {
+  var d = document.getElementById('sd').value.trim();
+  var t = document.getElementById('st').value || 'غير محدد';
+  var c = document.getElementById('sc').value;
+  if (!d) { setAI('ai-sr','اكتب تفاصيل التظلم أولاً ثم اضغط تحليل.', false); return; }
+  setAI('ai-sr', 'Claude AI يحلل التظلم...', true);
+  document.getElementById('score-wrap').style.display = 'none';
+
+  var prompt = `أنت مستشار أكاديمي في جامعة الابتكار. قيّم هذا التظلم بشكل سريع:
+
+الكلية: ${c ? CN[c] : 'غير محدد'}
+نوع التظلم: ${t}
+التفاصيل: ${d}
+
+قدم:
+1. درجة جدية التظلم: X/100
+2. التوصية: [مقبول / يحتاج مراجعة / مرفوض]
+3. السبب في سطر واحد
+4. الخطوة التالية
+
+أجب بإيجاز ووضوح باللغة العربية.`;
+  sendPrompt(prompt);
+}
+
+function aiDeepAnalyze() {
+  var d = document.getElementById('sd').value.trim();
+  var t = document.getElementById('st').value || 'غير محدد';
+  var c = document.getElementById('sc').value;
+  var n = document.getElementById('sn').value || 'الطالب';
+  if (!d) { setAI('ai-sr','اكتب تفاصيل التظلم أولاً.', false); return; }
+  setAI('ai-sr', 'Claude AI يُجري تحليلاً عميقاً شاملاً...', true);
+
+  var prompt = `أنت مستشار أكاديمي وقانوني خبير في جامعة الابتكار. قدّم تحليلاً عميقاً وشاملاً لهذا التظلم:
+
+الطالب: ${n}
+الكلية: ${c ? CN[c] : 'غير محدد'}
+نوع التظلم: ${t}
+التفاصيل: ${d}
+
+قدم التحليل الشامل التالي:
+
+📊 التقييم الكمي:
+- درجة جدية التظلم: X/100
+- نسبة احتمالية القبول: X%
+- مستوى الأولوية: [عاجل / متوسط / عادي]
+
+⚖️ التحليل القانوني الأكاديمي:
+- هل الطالب محق وفق اللوائح الأكاديمية؟
+- الحقوق الأكاديمية المنتهكة (إن وجدت)
+- المادة القانونية المنطبقة
+
+🎯 التوصية:
+- قبول / مراجعة / رفض — مع الأسباب التفصيلية
+
+📋 خطة العمل:
+- الإجراء الفوري المقترح
+- الجهة المختصة بالمتابعة
+- الجدول الزمني المتوقع للحل
+
+💡 نصيحة للطالب:
+- كيف يُقوّي ملف تظلمه
+- المستندات الداعمة المطلوبة
+
+أجب باللغة العربية بشكل مهني ومفصل.`;
+  sendPrompt(prompt);
+}
+
+function aiRightsAnalysis() {
+  var id = parseInt(document.getElementById('tid').value);
+  var g  = GV.find(x => x.id === id);
+  if (!g) {
+    var prompt = `اشرح لي حقوق الطالب الأكاديمية في نظام التظلم بجامعة الابتكار، وكيف يمكن للطالب الدفاع عن حقوقه بشكل فعال، والخطوات القانونية الأكاديمية المتاحة له. باللغة العربية بشكل مفصل.`;
+    sendPrompt(prompt);
+    return;
+  }
+  var prompt = `أنت محامٍ متخصص في القانون الأكاديمي وحقوق الطلاب. حلل حقوق الطالب في هذا التظلم:
+
+الطالب: ${g.name} | الكلية: ${g.colName}
+المادة: ${g.sub} | نوع التظلم: ${g.type}
+التفاصيل: ${g.desc}
+
+قدم:
+1. الحقوق الأكاديمية المكفولة لهذا الطالب تحديداً
+2. هل تم انتهاك أي من هذه الحقوق؟
+3. الأدلة والمستندات التي يحتاجها لتقوية موقفه
+4. إمكانية التصعيد إلى جهات أعلى وكيفية ذلك
+5. احتمالية النجاح (نسبة مئوية مع تبرير)
+6. الجدول الزمني المتوقع لكل مرحلة
+
+باللغة العربية بأسلوب قانوني أكاديمي.`;
+  sendPrompt(prompt);
+}
+
+function aiReply() {
+  var id = parseInt(document.getElementById('aid').value);
+  var g  = GV.find(x => x.id === id);
+  if (!g) { setAI('ai-ad','أدخل رقم تظلم صحيح أولاً.', false); return; }
+  setAI('ai-ad', 'Claude AI يصيغ الرد الرسمي...', true);
+
+  var prompt = `أنت عميد شؤون الطلاب في جامعة الابتكار. اكتب رداً رسمياً مهنياً على هذا التظلم:
+
+الطالب: ${g.name} | الرقم: ${g.sid}
+الكلية: ${g.colName} | المادة: ${g.sub}
+نوع التظلم: ${g.type}
+التفاصيل: ${g.desc}
+
+يجب أن يشمل الرد الرسمي:
+• التحية الرسمية والمقدمة
+• الإقرار الرسمي باستلام التظلم وتاريخه
+• ملخص موجز للتظلم كما فُهم
+• القرار أو الإجراء المتخذ
+• التبرير الأكاديمي للقرار
+• الخطوات التالية والجدول الزمني
+• معلومات التواصل للمتابعة
+• التوقيع الرسمي
+
+أسلوب رسمي، محترم، ومهني. يُكتب باللغة العربية الفصحى.`;
+  sendPrompt(prompt);
+}
+
+function aiScoreGrievance() {
+  var id = parseInt(document.getElementById('aid').value);
+  var g  = GV.find(x => x.id === id);
+  if (!g) { setAI('ai-ad','أدخل رقم تظلم صحيح أولاً.', false); return; }
+  setAI('ai-ad', 'Claude AI يُقيّم التظلم بالتفصيل...', true);
+
+  var prompt = `أنت لجنة تقييم أكاديمي في جامعة الابتكار. قيّم هذا التظلم بنظام النقاط الشامل:
+
+الطالب: ${g.name} | الكلية: ${g.colName}
+المادة: ${g.sub} | النوع: ${g.type}
+التفاصيل: ${g.desc}
+
+قدم تقييماً تفصيلياً بالنقاط:
+
+📊 معايير التقييم (من 100 نقطة):
+• وضوح التظلم وتفصيله: X/20
+• جدية المشكلة وتأثيرها: X/25
+• الموضوعية والمنطق: X/20
+• وجود أدلة داعمة: X/15
+• الإجراء الصحيح في التقديم: X/10
+• الطابع الأكاديمي للمشكلة: X/10
+
+📈 الإجمالي: X/100
+🏷️ التصنيف: [ممتاز/جيد جداً/جيد/مقبول/ضعيف]
+
+📝 ملاحظات المقيمين:
+نقاط القوة:
+نقاط الضعف:
+التوصية النهائية:
+
+باللغة العربية بشكل رسمي ومفصل.`;
+  sendPrompt(prompt);
+}
+
+function aiStats() {
+  if (!GV.length) { setAI('ai-ad','لا توجد تظلمات بعد للتحليل.', false); return; }
+  var byCol={}, byType={}, byStatus=[0,0,0,0];
+  GV.forEach(g => {
+    byCol[g.colName]  = (byCol[g.colName]  || 0) + 1;
+    byType[g.type]    = (byType[g.type]    || 0) + 1;
+    byStatus[g.status]++;
+  });
+  setAI('ai-ad', 'Claude AI يحلل إحصائيات التظلمات...', true);
+
+  var prompt = `أنت محلل بيانات أكاديمي في جامعة الابتكار. حلل هذه الإحصائيات الشاملة:
+
+📊 البيانات الأساسية:
+إجمالي التظلمات: ${GV.length}
+
+توزيع الكليات:
+${Object.entries(byCol).map(([k,v]) => `• ${k}: ${v} تظلم`).join('\n')}
+
+أنواع التظلمات الأكثر شيوعاً:
+${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `• ${k}: ${v}`).join('\n')}
+
+حالات التظلمات:
+• قيد الانتظار: ${byStatus[0]}
+• قيد المراجعة: ${byStatus[1]}
+• تم الحل: ${byStatus[2]}
+• مرفوضة: ${byStatus[3]}
+• معدل الحل: ${Math.round(byStatus[2]/(GV.length||1)*100)}%
+
+قدم:
+1. تحليل عميق للأنماط والتوجهات
+2. الكلية التي تحتاج أكبر اهتمام ولماذا
+3. النوع الأكثر تكراراً وأسبابه الجذرية
+4. تقييم كفاءة منظومة التظلم الحالية
+5. 3 توصيات استراتيجية عاجلة
+6. مقترحات لتحسين العملية وتقليل التظلمات مستقبلاً
+
+تحليل إداري مهني شامل باللغة العربية.`;
+  sendPrompt(prompt);
+}
+
+function aiPolicyAdvice() {
+  var prompt = `أنت خبير في سياسات التعليم العالي وحوكمة الجامعات. قدم نصائح استراتيجية شاملة لتطوير سياسات التظلم في جامعة الابتكار:
+
+1. أفضل الممارسات العالمية في أنظمة التظلم الجامعي
+2. كيف تقلل الجامعات من حجم التظلمات بشكل استباقي
+3. دور الذكاء الاصطناعي في تحويل منظومة العدالة الأكاديمية
+4. سياسات مقترحة لكل كلية (علاج طبيعي، حاسبات، أعمال، هندسة، فنون)
+5. مؤشرات قياس جودة منظومة التظلم
+6. خارطة طريق للتحسين المستمر
+
+باللغة العربية بأسلوب أكاديمي مهني.`;
+  sendPrompt(prompt);
+}
+
+function aiCurAnalysis() {
+  var col = document.getElementById('cc').value;
+  var prompt;
+  if (!col) {
+    prompt = `قارن المناهج الدراسية للكليات الخمس في جامعة الابتكار (علاج طبيعي، حاسبات ومعلومات، إدارة أعمال، هندسة، فنون) من حيث: التوازن بين النظري والتطبيقي، مواكبة سوق العمل، جودة المحتوى العلمي، والتكامل بين السنوات. قدم توصيات للتطوير باللغة العربية.`;
+  } else {
+    var d = CUR[col];
+    var totalSubs = d.years.reduce((a,y) => a + y.s1.length + y.s2.length, 0);
+    var allSubs = d.years.flatMap(y => [...y.s1,...y.s2]).map(s => s.n).join('، ');
+    prompt = `أنت أكاديمي متخصص في تطوير المناهج. حلل منهج ${CN[col]} في جامعة الابتكار تحليلاً شاملاً:
+
+المنهج: 3 سنوات، 6 ترمات، ${totalSubs} مادة إجمالاً
+المواد: ${allSubs}
+
+قدم تحليلاً معمقاً يشمل:
+1. تقييم التوازن بين المواد النظرية والتطبيقية (نسبة مئوية)
+2. مدى مواكبة المنهج لمتطلبات سوق العمل الحديث
+3. التسلسل المنطقي للمواد عبر السنوات الثلاث
+4. المواد التي تستحق الإضافة أو الحذف أو التعديل
+5. مقارنة مع أفضل المناهج العالمية في نفس التخصص
+6. توصيات محددة لكل سنة دراسية
+تحليل أكاديمي شامل ومفصل باللغة العربية.`;
+  }
+  sendPrompt(prompt);
+}
+
+// ═══════════════════════════════════════════
+//  OOP TAB SWITCHER
+// ═══════════════════════════════════════════
+function oopTab(tab) {
+  ['code','diag','pro'].forEach(t => {
+    var panel = document.getElementById('oop-' + t);
+    var btn   = document.getElementById('oop-tab-' + t);
+    if (!panel || !btn) return;
+    if (t === tab) {
+      panel.style.display = 'block';
+      btn.className = 'btn btn-sm b-indigo';
+    } else {
+      panel.style.display = 'none';
+      btn.className = 'btn btn-sm b-ghost';
+    }
+  });
+  if (tab === 'code') renderCppCode();
+}
+
+function jumpTo(id) {
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function copyAllCode() {
+  navigator.clipboard.writeText(CPP_CODE).then(() => {
+    var btn = event.target;
+    var orig = btn.textContent;
+    btn.textContent = '✅ تم النسخ!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  }).catch(() => {
+    alert('افتح الملف في متصفح حديث لاستخدام النسخ');
+  });
+}
+
+// ─── Syntax highlighter ───────────────────
+function highlight(code) {
+  var kws = ['#include','#ifndef','#define','#endif','class','struct','enum','public','private','protected',
+             'virtual','override','static','const','void','int','bool','auto','return','if','else',
+             'for','while','new','delete','true','false','nullptr','explicit','inline','using','namespace',
+             'template','typename','operator','friend','mutable','volatile','extern','register','signed',
+             'unsigned','short','long','double','float','char','wchar_t','nullptr_t','noexcept','final'];
+
+  // escape HTML first
+  code = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  // comments (// ...)
+  code = code.replace(/(\/\/[^\n]*)/g,'<span style="color:#64748b;font-style:italic">$1</span>');
+
+  // strings
+  code = code.replace(/"([^"\\]|\\.)*"/g,'<span style="color:#86efac">$&</span>');
+
+  // preprocessor
+  code = code.replace(/(#\w+)/g,'<span style="color:#c084fc">$1</span>');
+
+  // Qt types / custom classes
+  var qtTypes = ['QString','QVector','QMap','QObject','QMainWindow','QWidget','QApplication',
+                 'QNetworkAccessManager','QNetworkRequest','QNetworkReply','QJsonDocument',
+                 'QJsonObject','QJsonArray','QUrl','QDateTime','QTimer','QVBoxLayout','QHBoxLayout',
+                 'QGridLayout','QFormLayout','QLabel','QPushButton','QLineEdit','QComboBox',
+                 'QTextEdit','QSpinBox','QTableWidget','QTabWidget','QScrollArea','QFrame',
+                 'QStackedWidget','QHeaderView','QGraphicsDropShadowEffect','QPropertyAnimation',
+                 'College','University','Grievance','Subject','Semester','AcademicYear',
+                 'ClaudeAI','MainWindow','GStatus','PhysicalTherapyCollege','ComputersInfoCollege',
+                 'BusinessCollege','EngineeringCollege','ArtsCollege'];
+  qtTypes.forEach(t => {
+    code = code.replace(new RegExp('\\b' + t + '\\b', 'g'),
+      '<span style="color:#34d399">' + t + '</span>');
+  });
+
+  // keywords
+  kws.forEach(kw => {
+    code = code.replace(new RegExp('\\b' + kw + '\\b', 'g'),
+      '<span style="color:#f472b6">' + kw + '</span>');
+  });
+
+  // numbers
+  code = code.replace(/\b(\d+)\b/g,'<span style="color:#fb923c">$1</span>');
+
+  // section anchors
+  var sections = {
+    'INCLUDES': 'sec-includes',
+    'Subject': 'sec-subject',
+    'Grievance': 'sec-grievance',
+    'Abstract College': 'sec-college',
+    'Concrete Colleges': 'sec-colleges',
+    'University': 'sec-university',
+    'ClaudeAI': 'sec-ai',
+    'MainWindow': 'sec-mainwin',
+    'int main': 'sec-main'
+  };
+  Object.entries(sections).forEach(([label, id]) => {
+    var re = new RegExp('(//[=─]+\\s*' + label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')');
+    code = code.replace(re, '<span id="' + id + '">$1</span>');
+  });
+
+  return code;
+}
+
+var CPP_CODE = `// ============================================================
+//  INCLUDES
+//  جامعة الابتكار — نظام التظلم الأكاديمي
+//  OOP C++ + Qt Framework + Claude AI
+//  Single file: main.cpp
+//  .pro: QT += core gui widgets network  |  CONFIG += c++17
+// ============================================================
+#include <QApplication>
+#include <QMainWindow>
+#include <QStackedWidget>
+#include <QWidget>
+#include <QLabel>
+#include <QPushButton>
+#include <QLineEdit>
+#include <QComboBox>
+#include <QTextEdit>
+#include <QTableWidget>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QGridLayout>
+#include <QScrollArea>
+#include <QFrame>
+#include <QMessageBox>
+#include <QSpinBox>
+#include <QTabWidget>
+#include <QFormLayout>
+#include <QHeaderView>
+#include <QDateTime>
+#include <QVector>
+#include <QMap>
+#include <QGraphicsDropShadowEffect>
+#include <QPropertyAnimation>
+#include <QTimer>
+#include <QNetworkAccessManager>
+#include <QNetworkRequest>
+#include <QNetworkReply>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QUrl>
+#include <functional>
+
+// ============================================================
+//  API CONFIGURATION — ضع مفتاحك هنا
+// ============================================================
+static const QString API_KEY = "YOUR_CLAUDE_API_KEY_HERE";
+static const QString API_URL = "https://api.anthropic.com/v1/messages";
+static const QString MODEL   = "claude-opus-4-5";
+
+// ============================================================
+//  Subject — مادة دراسية (Encapsulation)
+// ============================================================
+class Subject {
+    QString code, name;
+    int     credits;
+public:
+    Subject() : credits(0) {}
+    Subject(const QString& c, const QString& n, int ch)
+        : code(c), name(n), credits(ch) {}
+
+    // Getters — public interface
+    QString getCode()    const { return code;    }
+    QString getName()    const { return name;    }
+    int     getCredits() const { return credits; }
+};
+
+// ============================================================
+//  Semester — ترم دراسي (Encapsulation + Composition)
+// ============================================================
+class Semester {
+    QString          label;
+    QVector<Subject> subjects;
+public:
+    Semester() {}
+    explicit Semester(const QString& l) : label(l) {}
+
+    void             addSubject(const Subject& s) { subjects.append(s); }
+    QString          getLabel()    const { return label;    }
+    QVector<Subject> getSubjects() const { return subjects; }
+};
+
+// ============================================================
+//  AcademicYear — سنة دراسية (Composition of Semesters)
+// ============================================================
+class AcademicYear {
+    QString  yearLabel;
+    Semester sem1, sem2;
+public:
+    AcademicYear() {}
+    AcademicYear(const QString& l, const Semester& s1, const Semester& s2)
+        : yearLabel(l), sem1(s1), sem2(s2) {}
+
+    QString  getLabel() const { return yearLabel; }
+    Semester getSem1()  const { return sem1;      }
+    Semester getSem2()  const { return sem2;      }
+};
+
+// ============================================================
+//  GStatus — Enum Class (Type-Safe Status)
+// ============================================================
+enum class GStatus { Pending, UnderReview, Resolved, Rejected };
+
+// ============================================================
+//  Grievance — التظلم (Full Encapsulation + Static Counter)
+// ============================================================
+class Grievance {
+    // ── Private members ──────────────────────────────
+    static int counter;   // shared across all objects
+    int        id;
+    QString    studentName, studentId, college, year,
+               semester, subject, type, description,
+               adminNote, aiAnalysis;
+    GStatus    status;
+    QDateTime  submittedAt;
+
+public:
+    Grievance() : id(0), status(GStatus::Pending) {}
+
+    Grievance(const QString& sn, const QString& si,
+              const QString& col, const QString& yr,
+              const QString& sem, const QString& sub,
+              const QString& tp,  const QString& desc)
+        : id(++counter), studentName(sn), studentId(si),
+          college(col), year(yr), semester(sem), subject(sub),
+          type(tp), description(desc),
+          status(GStatus::Pending),
+          submittedAt(QDateTime::currentDateTime()) {}
+
+    // ── Getters (Encapsulation) ───────────────────────
+    int       getId()          const { return id;          }
+    QString   getStudentName() const { return studentName; }
+    QString   getStudentId()   const { return studentId;   }
+    QString   getCollege()     const { return college;     }
+    QString   getYear()        const { return year;        }
+    QString   getSemester()    const { return semester;    }
+    QString   getSubject()     const { return subject;     }
+    QString   getType()        const { return type;        }
+    QString   getDescription() const { return description; }
+    GStatus   getStatus()      const { return status;      }
+    QString   getAdminNote()   const { return adminNote;   }
+    QString   getAiAnalysis()  const { return aiAnalysis;  }
+    QDateTime getSubmittedAt() const { return submittedAt; }
+
+    // ── Setters ───────────────────────────────────────
+    void setStatus(GStatus s)           { status    = s; }
+    void setAdminNote(const QString& n) { adminNote = n; }
+    void setAiAnalysis(const QString& a){ aiAnalysis= a; }
+
+    // ── Helper methods ────────────────────────────────
+    QString statusText() const {
+        switch (status) {
+            case GStatus::Pending:     return "قيد الانتظار";
+            case GStatus::UnderReview: return "قيد المراجعة";
+            case GStatus::Resolved:    return "تم الحل";
+            case GStatus::Rejected:    return "مرفوض";
+        }
+        return "";
+    }
+    QString statusColor() const {
+        switch (status) {
+            case GStatus::Pending:     return "#F59E0B";
+            case GStatus::UnderReview: return "#3B82F6";
+            case GStatus::Resolved:    return "#10B981";
+            case GStatus::Rejected:    return "#EF4444";
+        }
+        return "#888";
+    }
+};
+int Grievance::counter = 0;   // static member definition
+
+// ============================================================
+//  Abstract College — الكلاس المجرد (Abstraction)
+//  Cannot be instantiated directly
+// ============================================================
+class College {
+protected:
+    QString               name;
+    QVector<AcademicYear> years;
+
+public:
+    College() {}
+    explicit College(const QString& n) : name(n) {}
+    virtual ~College() {}   // virtual destructor — IMPORTANT
+
+    // ── Pure virtual methods (must override) ──────────
+    virtual void    buildCurriculum() = 0;
+    virtual QString getIcon()  const  = 0;
+    virtual QString getColor() const  = 0;
+
+    // ── Non-virtual interface ─────────────────────────
+    QString               getName()  const { return name;  }
+    QVector<AcademicYear> getYears() const { return years; }
+};
+
+// ============================================================
+//  Concrete Colleges — Inheritance + Polymorphism
+//  Each overrides buildCurriculum() differently
+// ============================================================
+
+// ── كلية العلاج الطبيعي ──────────────────────────────────
+class PhysicalTherapyCollege : public College {
+public:
+    PhysicalTherapyCollege() : College("كلية العلاج الطبيعي") {
+        buildCurriculum();
+    }
+    QString getIcon()  const override { return "🩺";      }
+    QString getColor() const override { return "#0EA5E9"; }
+
+    void buildCurriculum() override {
+        // السنة الأولى
+        Semester s1("ترم أول");
+        s1.addSubject({"PT101","تشريح (1)",3});
+        s1.addSubject({"PT102","فسيولوجيا (1)",3});
+        s1.addSubject({"PT103","كيمياء حيوية",2});
+        s1.addSubject({"PT104","لغة إنجليزية",2});
+        s1.addSubject({"PT105","مهارات التفكير",2});
+        Semester s2("ترم ثاني");
+        s2.addSubject({"PT111","تشريح (2)",3});
+        s2.addSubject({"PT112","فسيولوجيا (2)",3});
+        s2.addSubject({"PT113","علم الأحياء الخلوي",2});
+        s2.addSubject({"PT114","مقدمة في العلاج الطبيعي",3});
+        s2.addSubject({"PT115","إحصاء طبي",2});
+        years.append(AcademicYear("السنة الأولى",s1,s2));
+
+        // السنة الثانية
+        Semester s3("ترم أول");
+        s3.addSubject({"PT201","أمراض جهاز العظام",3});
+        s3.addSubject({"PT202","العلاج بالحرارة والكهرباء",3});
+        s3.addSubject({"PT203","علم العضلات والحركة",3});
+        s3.addSubject({"PT204","تمريض عام",2});
+        s3.addSubject({"PT205","مبادئ التأهيل",2});
+        Semester s4("ترم ثاني");
+        s4.addSubject({"PT211","علاج أمراض القلب والصدر",3});
+        s4.addSubject({"PT212","علاج بالتمرينات (1)",3});
+        s4.addSubject({"PT213","الأعصاب والعلاج الطبيعي",3});
+        s4.addSubject({"PT214","طب الطوارئ",2});
+        s4.addSubject({"PT215","تدريب ميداني (1)",2});
+        years.append(AcademicYear("السنة الثانية",s3,s4));
+
+        // السنة الثالثة
+        Semester s5("ترم أول");
+        s5.addSubject({"PT301","علاج بالتمرينات (2)",3});
+        s5.addSubject({"PT302","تأهيل ذوي الاحتياجات الخاصة",3});
+        s5.addSubject({"PT303","علاج طبيعي رياضي",3});
+        s5.addSubject({"PT304","إدارة مرافق العلاج الطبيعي",2});
+        s5.addSubject({"PT305","تدريب ميداني (2)",2});
+        Semester s6("ترم ثاني");
+        s6.addSubject({"PT311","مشروع التخرج",4});
+        s6.addSubject({"PT312","أخلاقيات المهنة",2});
+        s6.addSubject({"PT313","تدريب سريري متقدم",4});
+        s6.addSubject({"PT314","بحث علمي",2});
+        years.append(AcademicYear("السنة الثالثة",s5,s6));
+    }
+};
+
+// ── كلية الحاسبات والمعلومات ─────────────────────────────
+class ComputersInfoCollege : public College {
+public:
+    ComputersInfoCollege() : College("كلية الحاسبات والمعلومات") {
+        buildCurriculum();
+    }
+    QString getIcon()  const override { return "💻";      }
+    QString getColor() const override { return "#8B5CF6"; }
+
+    void buildCurriculum() override {
+        Semester s1("ترم أول");
+        s1.addSubject({"CS101","برمجة (1) C++",3});
+        s1.addSubject({"CS102","رياضيات (1)",3});
+        s1.addSubject({"CS103","مقدمة في الحوسبة",2});
+        s1.addSubject({"CS104","لغة إنجليزية",2});
+        s1.addSubject({"CS105","إلكترونيات رقمية",3});
+        Semester s2("ترم ثاني");
+        s2.addSubject({"CS111","برمجة (2) Python",3});
+        s2.addSubject({"CS112","رياضيات (2)",3});
+        s2.addSubject({"CS113","هياكل البيانات",3});
+        s2.addSubject({"CS114","أنظمة تشغيل",2});
+        s2.addSubject({"CS115","إحصاء",2});
+        years.append(AcademicYear("السنة الأولى",s1,s2));
+
+        Semester s3("ترم أول");
+        s3.addSubject({"CS201","قواعد بيانات",3});
+        s3.addSubject({"CS202","خوارزميات",3});
+        s3.addSubject({"CS203","شبكات حاسوب",3});
+        s3.addSubject({"CS204","برمجة كائنية OOP",3});
+        s3.addSubject({"CS205","رياضيات منفصلة",2});
+        Semester s4("ترم ثاني");
+        s4.addSubject({"CS211","تصميم قواعد البيانات",3});
+        s4.addSubject({"CS212","تطوير تطبيقات الويب",3});
+        s4.addSubject({"CS213","أمن المعلومات",3});
+        s4.addSubject({"CS214","برمجة موبايل",3});
+        s4.addSubject({"CS215","تدريب ميداني",2});
+        years.append(AcademicYear("السنة الثانية",s3,s4));
+
+        Semester s5("ترم أول");
+        s5.addSubject({"CS301","ذكاء اصطناعي",3});
+        s5.addSubject({"CS302","تعلم الآلة",3});
+        s5.addSubject({"CS303","هندسة البرمجيات",3});
+        s5.addSubject({"CS304","الحوسبة السحابية",2});
+        s5.addSubject({"CS305","مشروع (1)",2});
+        Semester s6("ترم ثاني");
+        s6.addSubject({"CS311","مشروع التخرج",4});
+        s6.addSubject({"CS312","أخلاقيات الحوسبة",2});
+        s6.addSubject({"CS313","تدريب متقدم",4});
+        s6.addSubject({"CS314","إنترنت الأشياء IoT",2});
+        years.append(AcademicYear("السنة الثالثة",s5,s6));
+    }
+};
+
+// ── كلية إدارة الأعمال ───────────────────────────────────
+class BusinessCollege : public College {
+public:
+    BusinessCollege() : College("كلية إدارة الأعمال") {
+        buildCurriculum();
+    }
+    QString getIcon()  const override { return "📊";      }
+    QString getColor() const override { return "#F59E0B"; }
+
+    void buildCurriculum() override {
+        Semester s1("ترم أول");
+        s1.addSubject({"BUS101","مبادئ الإدارة",3});
+        s1.addSubject({"BUS102","مبادئ المحاسبة (1)",3});
+        s1.addSubject({"BUS103","الاقتصاد الجزئي",3});
+        s1.addSubject({"BUS104","لغة إنجليزية تجارية",2});
+        s1.addSubject({"BUS105","رياضيات الأعمال",2});
+        Semester s2("ترم ثاني");
+        s2.addSubject({"BUS111","مبادئ التسويق",3});
+        s2.addSubject({"BUS112","مبادئ المحاسبة (2)",3});
+        s2.addSubject({"BUS113","الاقتصاد الكلي",3});
+        s2.addSubject({"BUS114","إحصاء الأعمال",3});
+        s2.addSubject({"BUS115","مهارات الاتصال",2});
+        years.append(AcademicYear("السنة الأولى",s1,s2));
+
+        Semester s3("ترم أول");
+        s3.addSubject({"BUS201","إدارة الموارد البشرية",3});
+        s3.addSubject({"BUS202","محاسبة التكاليف",3});
+        s3.addSubject({"BUS203","القانون التجاري",2});
+        s3.addSubject({"BUS204","إدارة العمليات",3});
+        s3.addSubject({"BUS205","سلوك المنظمات",2});
+        Semester s4("ترم ثاني");
+        s4.addSubject({"BUS211","الإدارة المالية",3});
+        s4.addSubject({"BUS212","بحوث التسويق",3});
+        s4.addSubject({"BUS213","إدارة المشاريع",3});
+        s4.addSubject({"BUS214","نظم المعلومات الإدارية",2});
+        s4.addSubject({"BUS215","تدريب ميداني",2});
+        years.append(AcademicYear("السنة الثانية",s3,s4));
+
+        Semester s5("ترم أول");
+        s5.addSubject({"BUS301","الإدارة الاستراتيجية",3});
+        s5.addSubject({"BUS302","ريادة الأعمال",3});
+        s5.addSubject({"BUS303","التسويق الرقمي",3});
+        s5.addSubject({"BUS304","الاستثمار والأوراق المالية",3});
+        s5.addSubject({"BUS305","مشروع (1)",2});
+        Semester s6("ترم ثاني");
+        s6.addSubject({"BUS311","مشروع التخرج",4});
+        s6.addSubject({"BUS312","أخلاقيات الأعمال",2});
+        s6.addSubject({"BUS313","تدريب احترافي",4});
+        s6.addSubject({"BUS314","إدارة الجودة الشاملة",2});
+        years.append(AcademicYear("السنة الثالثة",s5,s6));
+    }
+};
+
+// ── كلية الهندسة ─────────────────────────────────────────
+class EngineeringCollege : public College {
+public:
+    EngineeringCollege() : College("كلية الهندسة") {
+        buildCurriculum();
+    }
+    QString getIcon()  const override { return "⚙️";      }
+    QString getColor() const override { return "#EF4444"; }
+
+    void buildCurriculum() override {
+        Semester s1("ترم أول");
+        s1.addSubject({"ENG101","رياضيات هندسية (1)",4});
+        s1.addSubject({"ENG102","فيزياء هندسية",3});
+        s1.addSubject({"ENG103","كيمياء هندسية",2});
+        s1.addSubject({"ENG104","رسم هندسي",2});
+        s1.addSubject({"ENG105","لغة إنجليزية",2});
+        Semester s2("ترم ثاني");
+        s2.addSubject({"ENG111","رياضيات هندسية (2)",4});
+        s2.addSubject({"ENG112","ميكانيكا هندسية",3});
+        s2.addSubject({"ENG113","دوائر كهربائية (1)",3});
+        s2.addSubject({"ENG114","مواد هندسية",3});
+        s2.addSubject({"ENG115","برمجة للمهندسين",2});
+        years.append(AcademicYear("السنة الأولى",s1,s2));
+
+        Semester s3("ترم أول");
+        s3.addSubject({"ENG201","دوائر كهربائية (2)",3});
+        s3.addSubject({"ENG202","ميكانيكا المواد",3});
+        s3.addSubject({"ENG203","الإلكترونيات",3});
+        s3.addSubject({"ENG204","ثرموديناميكا",3});
+        s3.addSubject({"ENG205","إحصاء هندسي",2});
+        Semester s4("ترم ثاني");
+        s4.addSubject({"ENG211","نظم التحكم التلقائي",3});
+        s4.addSubject({"ENG212","ميكانيكا الموائع",3});
+        s4.addSubject({"ENG213","معالجة الإشارات",3});
+        s4.addSubject({"ENG214","هندسة البرمجيات",2});
+        s4.addSubject({"ENG215","تدريب ميداني",2});
+        years.append(AcademicYear("السنة الثانية",s3,s4));
+
+        Semester s5("ترم أول");
+        s5.addSubject({"ENG301","محطات الطاقة",3});
+        s5.addSubject({"ENG302","الطاقة المتجددة",3});
+        s5.addSubject({"ENG303","الروبوتات والتحكم",3});
+        s5.addSubject({"ENG304","شبكات الطاقة",3});
+        s5.addSubject({"ENG305","مشروع (1)",2});
+        Semester s6("ترم ثاني");
+        s6.addSubject({"ENG311","مشروع التخرج",4});
+        s6.addSubject({"ENG312","إدارة المشاريع الهندسية",2});
+        s6.addSubject({"ENG313","تدريب صناعي",4});
+        s6.addSubject({"ENG314","أخلاقيات المهنة",2});
+        years.append(AcademicYear("السنة الثالثة",s5,s6));
+    }
+};
+
+// ── كلية الفنون ──────────────────────────────────────────
+class ArtsCollege : public College {
+public:
+    ArtsCollege() : College("كلية الفنون") { buildCurriculum(); }
+    QString getIcon()  const override { return "🎨";      }
+    QString getColor() const override { return "#EC4899"; }
+
+    void buildCurriculum() override {
+        Semester s1("ترم أول");
+        s1.addSubject({"ART101","تاريخ الفن",2});
+        s1.addSubject({"ART102","أسس التصميم",3});
+        s1.addSubject({"ART103","الرسم والتخطيط",3});
+        s1.addSubject({"ART104","لغة إنجليزية",2});
+        s1.addSubject({"ART105","نظرية اللون",2});
+        Semester s2("ترم ثاني");
+        s2.addSubject({"ART111","تصوير فوتوغرافي",3});
+        s2.addSubject({"ART112","تصميم جرافيك (1)",3});
+        s2.addSubject({"ART113","نحت وتشكيل",3});
+        s2.addSubject({"ART114","الفن التشكيلي",2});
+        s2.addSubject({"ART115","مهارات التقديم",2});
+        years.append(AcademicYear("السنة الأولى",s1,s2));
+
+        Semester s3("ترم أول");
+        s3.addSubject({"ART201","تصميم جرافيك (2)",3});
+        s3.addSubject({"ART202","الرسوم المتحركة",3});
+        s3.addSubject({"ART203","تصميم الأزياء",3});
+        s3.addSubject({"ART204","الفنون الرقمية",3});
+        s3.addSubject({"ART205","فلسفة الجمال",2});
+        Semester s4("ترم ثاني");
+        s4.addSubject({"ART211","تصميم الإعلانات",3});
+        s4.addSubject({"ART212","التصوير السينمائي",3});
+        s4.addSubject({"ART213","فنون الطباعة",2});
+        s4.addSubject({"ART214","إدارة المعارض",2});
+        s4.addSubject({"ART215","تدريب إبداعي",2});
+        years.append(AcademicYear("السنة الثانية",s3,s4));
+
+        Semester s5("ترم أول");
+        s5.addSubject({"ART301","تصميم واجهات UI/UX",3});
+        s5.addSubject({"ART302","فيديو وموشن جرافيك",3});
+        s5.addSubject({"ART303","تصوير إعلاني",3});
+        s5.addSubject({"ART304","إدارة الأعمال الإبداعية",2});
+        s5.addSubject({"ART305","مشروع (1)",2});
+        Semester s6("ترم ثاني");
+        s6.addSubject({"ART311","معرض التخرج والمشروع",4});
+        s6.addSubject({"ART312","أخلاقيات الفن والنشر",2});
+        s6.addSubject({"ART313","تدريب احترافي",4});
+        s6.addSubject({"ART314","الفن في المجتمع",2});
+        years.append(AcademicYear("السنة الثالثة",s5,s6));
+    }
+};
+
+// ============================================================
+//  University — Singleton Pattern
+//  Only ONE instance exists throughout the program lifetime
+// ============================================================
+class University {
+    QString            uniName;
+    QVector<College*>  colleges;   // Composition — owns College objects
+    QVector<Grievance> grievances;
+
+    // Private constructor — prevents external instantiation
+    University() : uniName("جامعة الابتكار") {
+        colleges << new PhysicalTherapyCollege()
+                 << new ComputersInfoCollege()
+                 << new BusinessCollege()
+                 << new EngineeringCollege()
+                 << new ArtsCollege();
+    }
+
+public:
+    // Static method returns the single instance
+    static University& inst() {
+        static University u;   // created once, lives forever
+        return u;
+    }
+    ~University() { qDeleteAll(colleges); }
+
+    // Deleted to prevent copying (Singleton guarantee)
+    University(const University&)            = delete;
+    University& operator=(const University&) = delete;
+
+    QString            getName()     const { return uniName;   }
+    QVector<College*>  getColleges() const { return colleges;  }
+
+    College* findCollege(const QString& n) const {
+        for (auto* c : colleges)
+            if (c->getName() == n) return c;
+        return nullptr;
+    }
+
+    void               submitGrievance(const Grievance& g)  { grievances.append(g);   }
+    QVector<Grievance>& getGrievances()                     { return grievances;       }
+
+    Grievance* findGrievance(int id) {
+        for (auto& g : grievances)
+            if (g.getId() == id) return &g;
+        return nullptr;
+    }
+};
+
+// ============================================================
+//  ClaudeAI — AI Integration Class
+//  Inherits QObject for Qt signals/slots system
+//  Uses std::function callbacks for async responses
+// ============================================================
+class ClaudeAI : public QObject {
+    Q_OBJECT
+    QNetworkAccessManager* net;   // Composition
+
+public:
+    explicit ClaudeAI(QObject* parent = nullptr) : QObject(parent) {
+        net = new QNetworkAccessManager(this);
+    }
+
+    // Core API call — async with lambda callback
+    void analyze(const QString& prompt,
+                 std::function<void(QString)> callback) {
+        if (API_KEY == "YOUR_CLAUDE_API_KEY_HERE") {
+            callback("⚠️ أضف Claude API Key في السطر: API_KEY = \"...\"");
+            return;
+        }
+
+        QNetworkRequest req(QUrl(API_URL));
+        req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+        req.setRawHeader("x-api-key",        API_KEY.toUtf8());
+        req.setRawHeader("anthropic-version","2023-06-01");
+
+        QJsonObject body;
+        body["model"]      = MODEL;
+        body["max_tokens"] = 1024;
+
+        QJsonArray msgs;
+        QJsonObject msg;
+        msg["role"]    = "user";
+        msg["content"] = prompt;
+        msgs.append(msg);
+        body["messages"] = msgs;
+
+        QNetworkReply* reply = net->post(req, QJsonDocument(body).toJson());
+
+        connect(reply, &QNetworkReply::finished, [reply, callback]() {
+            if (reply->error() != QNetworkReply::NoError) {
+                callback("❌ خطأ: " + reply->errorString());
+                reply->deleteLater();
+                return;
+            }
+            QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+            QString text = doc["content"][0]["text"].toString();
+            callback(text.isEmpty() ? "لا يوجد رد" : text);
+            reply->deleteLater();
+        });
+    }
+
+    // Polymorphic AI methods — different prompts, same mechanism
+    void analyzeGrievance(const Grievance& g,
+                          std::function<void(QString)> cb) {
+        QString prompt = QString(
+            "أنت مستشار أكاديمي في جامعة الابتكار. حلل هذا التظلم:\\n"
+            "الطالب: %1 | الكلية: %2 | المادة: %3\\n"
+            "النوع: %4 | التفاصيل: %5\\n\\n"
+            "قدم: 1) تقييم من 100  2) توصية  3) أسباب  4) إجراء مقترح"
+        ).arg(g.getStudentName(), g.getCollege(), g.getSubject(),
+              g.getType(),        g.getDescription());
+        analyze(prompt, cb);
+    }
+
+    void generateAdminReply(const Grievance& g,
+                            std::function<void(QString)> cb) {
+        QString prompt = QString(
+            "أنت عميد شؤون الطلاب في جامعة الابتكار.\\n"
+            "اكتب رداً رسمياً على تظلم الطالب %1 عن مادة %2.\\n"
+            "نوع التظلم: %3\\nالتفاصيل: %4\\n"
+            "رد رسمي ومحترم في 5-7 أسطر باللغة العربية الفصحى."
+        ).arg(g.getStudentName(), g.getSubject(),
+              g.getType(),        g.getDescription());
+        analyze(prompt, cb);
+    }
+
+    void generateStats(const QVector<Grievance>& gvs,
+                       std::function<void(QString)> cb) {
+        QMap<QString,int> byCollege;
+        for (auto& g : gvs) byCollege[g.getCollege()]++;
+        QString summary = QString("إجمالي التظلمات: %1\\n").arg(gvs.size());
+        for (auto it = byCollege.begin(); it != byCollege.end(); ++it)
+            summary += QString("- %1: %2 تظلم\\n").arg(it.key()).arg(it.value());
+
+        QString prompt = "حلل هذه الإحصائيات وقدم توصيتين:\\n" + summary;
+        analyze(prompt, cb);
+    }
+};
+
+// ============================================================
+//  MainWindow — Qt UI (inherits QMainWindow)
+// ============================================================
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+
+    QStackedWidget* pages;
+    ClaudeAI*       ai;
+
+    // Form inputs
+    QLineEdit *inp_name, *inp_sid;
+    QComboBox *cmb_col, *cmb_year, *cmb_sem, *cmb_sub, *cmb_type;
+    QTextEdit *inp_desc;
+    QLabel    *lbl_result, *lbl_ai;
+
+    // Track
+    QSpinBox* spn_tid;
+    QFrame*   trackCard;
+
+    // Admin
+    QTableWidget* adminTbl;
+    QComboBox*    cmb_filter;
+    QSpinBox*     spn_aid;
+    QComboBox*    cmb_status;
+    QTextEdit*    inp_note;
+    QLabel*       lbl_admin_ai;
+
+    // Curriculum
+    QComboBox* cmb_cur;
+    QWidget*   curDisplay;
+
+    // Helper to create drop shadow
+    static QGraphicsDropShadowEffect* mkShadow() {
+        auto* e = new QGraphicsDropShadowEffect();
+        e->setBlurRadius(20);
+        e->setOffset(0, 4);
+        e->setColor(QColor(0,0,0,40));
+        return e;
+    }
+
+    // Helper to create styled button
+    static QPushButton* mkBtn(const QString& text, const QString& bg,
+                               const QString& fg = "#fff", int h = 40) {
+        auto* b = new QPushButton(text);
+        b->setFixedHeight(h);
+        b->setCursor(Qt::PointingHandCursor);
+        b->setStyleSheet(QString(
+            "QPushButton { background:%1; color:%2; border:none;"
+            "  border-radius:8px; font-size:13px; font-weight:700; }"
+            "QPushButton:hover { opacity:.9; }"
+            "QPushButton:disabled { background:#2d3748; color:#4a5568; }"
+        ).arg(bg, fg));
+        return b;
+    }
+
+public:
+    explicit MainWindow(QWidget* parent = nullptr) : QMainWindow(parent) {
+        ai = new ClaudeAI(this);   // Composition
+
+        setWindowTitle("جامعة الابتكار — نظام التظلم + Claude AI");
+        setMinimumSize(1300, 840);
+        setLayoutDirection(Qt::RightToLeft);
+
+        // Build UI pages (omitted for brevity — same as previous files)
+        // pages 0-4: Home, Submit, Track, Admin, Curriculum
+        buildAllPages();
+    }
+
+private slots:
+    void onCollegeChanged(int idx);
+    void onYearChanged(int idx);
+    void onSemChanged(int idx);
+    void doSubmit();
+    void doTrack();
+    void refreshAdmin();
+    void doAdminUpdate();
+    void doAIAnalyze();
+    void doAIReply();
+    void doAIStats();
+    void showCurriculum();
+
+private:
+    void buildAllPages();   // builds all 5 pages
+};
+
+// ============================================================
+//  int main — Entry Point
+// ============================================================
+int main(int argc, char* argv[]) {
+    QApplication app(argc, argv);
+    app.setApplicationName("جامعة الابتكار — نظام التظلم");
+    app.setOrganizationName("Ibtkar University");
+
+    QFont font("Segoe UI", 10);
+    app.setFont(font);
+
+    MainWindow w;
+    w.show();
+
+    return app.exec();
+}
+
+#include "main.moc"
+`;
+
+function renderCppCode() {
+  var pre = document.getElementById('cpp-pre');
+  if (!pre || pre.dataset.rendered) return;
+  pre.dataset.rendered = '1';
+
+  // Add line numbers
+  var lines = CPP_CODE.split('\n');
+  var numW  = String(lines.length).length;
+  document.getElementById('line-count').textContent = lines.length + ' سطر';
+
+  var html = lines.map((line, i) => {
+    var num = String(i + 1).padStart(numW, ' ');
+    var highlighted = highlight(line);
+    return '<span style="color:#2d3748;user-select:none;padding-left:4px;padding-right:14px">' +
+           num + '</span>' + highlighted;
+  }).join('\n');
+
+  pre.innerHTML = html;
+}
+
+// Auto-render when OOP page is opened
+document.addEventListener('DOMContentLoaded', () => {
+  var origGo = window.go;
+  window.go = function(id) {
+    origGo(id);
+    if (id === 'oop') setTimeout(renderCppCode, 80);
+  };
+});
+
+function aiOopFull() {
+  setAI('ai-oop','Claude AI يعدّ الشرح الشامل...', true);
+  var prompt = `أنت مدرس خبير في C++ والبرمجة الكائنية. اشرح بشكل شامل ومفصل جداً مفاهيم OOP المستخدمة في نظام تظلم جامعة الابتكار:
+
+الكلاسات والمفاهيم المستخدمة:
+1. Abstract Class: College مع pure virtual methods (buildCurriculum, getIcon, getColor)
+2. Inheritance: 5 كلاسات ترث (PhysicalTherapy, ComputersInfo, Business, Engineering, Arts)
+3. Polymorphism: كل كلية تُعيد تعريف buildCurriculum بشكل مختلف
+4. Singleton Pattern: University class - نسخة واحدة فقط
+5. Encapsulation: Grievance class مع private static counter وجميع البيانات
+6. Enum Class: GStatus (Pending, UnderReview, Resolved, Rejected) للتظلم
+7. Composition: University تحتوي QVector<College*> و QVector<Grievance>
+8. Virtual Destructor: في College class
+9. QObject Inheritance: ClaudeAI ترث من QObject لاستخدام Qt Signals/Slots
+10. std::function Callbacks: للتواصل غير المتزامن مع Claude API
+
+لكل مفهوم:
+- تعريف واضح وسبب استخدامه
+- مثال كود من النظام
+- الميزة التي يُضيفها للتصميم
+- كيف يُحسّن صيانة الكود وتوسيعه
+
+اشرح أيضاً لماذا Qt Framework هو الخيار المثالي لهذا النظام.
+
+باللغة العربية بشكل شامل ومفصل مناسب لطالب C++ متوسط.`;
+  sendPrompt(prompt);
+}
+
+function aiOopComparison() {
+  var prompt = `قارن بين تطبيق نظام التظلم الأكاديمي في:
+
+C++ مع Qt (المستخدم حالياً):
+- Abstract Class + Inheritance + Polymorphism
+- Singleton Pattern لـ University
+- Enum Class لـ GStatus
+- QNetworkAccessManager للـ API
+
+مقابل Java Spring Boot:
+- Interface + Abstract Class
+- Dependency Injection
+- Enum لـ Status
+- RestTemplate/WebClient
+
+مقابل Python Django:
+- ABC (Abstract Base Classes)
+- Class-based Views
+- Django ORM Models
+- requests library
+
+قارن من حيث:
+1. سهولة التطبيق والمقروئية
+2. الأداء والكفاءة
+3. قابلية التوسع والصيانة
+4. تكامل الذكاء الاصطناعي
+5. التوصية للمشاريع الأكاديمية
+
+باللغة العربية بجداول مقارنة واضحة.`;
+  sendPrompt(prompt);
+}
+
+function aiOopBestPractices() {
+  var prompt = `اشرح أفضل ممارسات OOP C++ المتبعة في نظام تظلم جامعة الابتكار، وكيف يمكن تطوير الكود ليصبح أكثر احترافية:
+
+المفاهيم المطلوب شرحها:
+1. SOLID Principles - كيف طُبّقت في النظام
+2. Design Patterns المستخدمة (Singleton, Strategy, Observer)
+3. Memory Management في Qt (Parent-Child ownership)
+4. Smart Pointers vs Raw Pointers - متى نستخدم كل منهما
+5. Exception Safety في Qt
+6. Unit Testing للكلاسات
+7. كيفية إضافة كلية جديدة للنظام بأقل تعديل ممكن (Open/Closed Principle)
+8. Thread Safety للـ Singleton Pattern
+9. Const Correctness في الـ Getters
+10. تحسينات مقترحة للكود الحالي
+
+مع أمثلة كود واضحة باللغة العربية.`;
+  sendPrompt(prompt);
+}
+</script>
+</body>
+</html>
